@@ -30,6 +30,7 @@ import { SaveButton } from '../components/craft/SaveButton';
 import { Badge } from '../components/ui/Badge';
 import { GlossaryTerm } from '../components/ui/GlossaryTerm';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { NotFoundPage } from './NotFoundPage';
 
 const sectionLinks = [
@@ -44,6 +45,7 @@ const sectionLinks = [
 export function CraftDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const craft = slug ? craftsBySlug[slug] : undefined;
+  usePageTitle(craft ? craft.name : 'Craft Not Found');
   const { markCraftExplored, notes, setCraftNote, shelves, toggleCraftInShelf, isSaved } =
     useCollection();
 

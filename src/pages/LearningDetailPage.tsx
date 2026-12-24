@@ -25,6 +25,7 @@ import {
 } from '../components/craft/LearningStatusControl';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { NotFoundPage } from './NotFoundPage';
 
 const kindMeta: Record<
@@ -39,6 +40,7 @@ const kindMeta: Record<
 export function LearningDetailPage() {
   const { id } = useParams<{ id: string }>();
   const item = id ? lessonsById[id] : undefined;
+  usePageTitle(item ? item.title : 'Lesson Not Found');
   const { getLessonStatus, setLessonStatus } = useCollection();
   const [answers, setAnswers] = useState<Record<number, number>>({});
 

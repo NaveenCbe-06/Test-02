@@ -26,6 +26,7 @@ import {
 } from '../components/craft/LearningStatusControl';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type LearnTab = 'all' | LearningItemKind | 'glossary';
 
@@ -39,6 +40,7 @@ const kindMeta: Record<
 };
 
 export function LearnPage() {
+  usePageTitle('Learning Hub');
   const [searchParams, setSearchParams] = useSearchParams();
   const initialLessonId = searchParams.get('lesson');
   const [activeTab, setActiveTab] = useState<LearnTab>('all');

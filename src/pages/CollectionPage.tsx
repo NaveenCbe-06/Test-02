@@ -30,6 +30,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 type CollectionTab = 'all' | 'crafts' | 'learning';
 
@@ -43,6 +44,7 @@ const kindMeta: Record<
 };
 
 export function CollectionPage() {
+  usePageTitle('My Collection');
   const {
     savedCraftIds,
     savedLessonIds,

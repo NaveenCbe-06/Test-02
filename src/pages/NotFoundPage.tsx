@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export function NotFoundPage() {
+  usePageTitle('Page Not Found');
   return (
     <div className="py-12">
       <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-stone-strong bg-cream/85 px-6 py-14 text-center">

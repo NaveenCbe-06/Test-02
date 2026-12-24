@@ -8,6 +8,7 @@ import { Heading } from '../components/ui/Heading';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { ErrorState, LoadingState } from '../components/ui/StateViews';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const surfaceSwatches = [
   { name: 'Parchment', token: 'bg-parchment', hex: '#FAF5EE', role: 'Main app canvas' },
@@ -32,6 +33,7 @@ const inkSwatches = [
 ];
 
 export function DesignSystemPage() {
+  usePageTitle('Design System');
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [demoTab, setDemoTab] = useState<'overview' | 'guides' | 'saved'>('overview');
   const [demoChip, setDemoChip] = useState<'Textiles' | 'Ceramics' | 'Basketry'>('Textiles');
@@ -322,8 +324,8 @@ export function DesignSystemPage() {
         />
         <ErrorState
           title="Couldn’t load craft details"
-          description="This preview demonstrates Craftora’s error banner when data fails to load—offering a clear retry button and safe route back home."
-          detail="Network timeout (example preview)"
+          description="This live state component shows how Craftora handles data-loading errors—with a clear retry button and safe route back home."
+          detail="Sample error state demonstration"
           onRetry={() => {}}
         />
         <Card>

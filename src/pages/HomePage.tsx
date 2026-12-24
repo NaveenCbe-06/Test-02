@@ -20,6 +20,7 @@ import { Badge } from '../components/ui/Badge';
 import { Card, CardBody } from '../components/ui/Card';
 import { Heading } from '../components/ui/Heading';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const discoveryPillars = [
   {
@@ -61,6 +62,7 @@ const discoveryPillars = [
 ];
 
 export function HomePage() {
+  usePageTitle();
   const { savedCraftIds, completedLessonIds, inProgressLessonIds, exploredCraftIds } =
     useCollection();
   const featured = crafts[0];
@@ -296,6 +298,26 @@ export function HomePage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* 5. About Craftora's Purpose */}
+      <section className="craft-card-soft flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="max-w-2xl">
+          <p className="craft-eyebrow">About Craftora</p>
+          <h2 className="craft-h3 mt-1">A calm starting point for living craft traditions</h2>
+          <p className="craft-body mt-2">
+            Craftora brings together curated craft introductions, conceptual motif illustrations,
+            friendly learning guides, and a locally saved collection so anyone can explore global
+            heritage at their own pace—with respect for the communities behind each tradition.
+          </p>
+        </div>
+        <Link
+          to="/collection"
+          className="craft-btn craft-btn-outline craft-btn-md shrink-0"
+        >
+          <Bookmark className="h-4 w-4 text-terracotta" aria-hidden="true" />
+          Open My Collection
+        </Link>
       </section>
     </div>
   );

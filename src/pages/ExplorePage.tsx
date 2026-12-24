@@ -21,6 +21,7 @@ import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const quickSuggestions = ['indigo', 'clay', 'carving', 'Morocco', 'Ceramics', 'stitching'];
 
@@ -44,6 +45,7 @@ const validSorts: SortOption[] = [
 const validTimes: LearningTimeRange[] = ['All', 'quick', 'medium', 'deep'];
 
 export function ExplorePage() {
+  usePageTitle('Craft Directory');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlCategory = searchParams.get('category') as CraftCategory | null;
