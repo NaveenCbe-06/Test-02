@@ -1227,6 +1227,23 @@ export function getCraftById(id: string): Craft | undefined {
   return craftsById[id];
 }
 
+export function getCraftMatchReasons(craft: Craft, rawQuery: string): string[] {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return [];
+  const reasons: string[] = [];
+  if (craft.name.toLowerCase().includes(q)) reasons.push('name');
+  if (craft.region.toLowerCase().includes(q) || craft.origin.toLowerCase().includes(q)) {
+    reasons.push('region');
+  }
+  if (craft.category.toLowerCase().includes(q)) reasons.push('category');
+  if (craft.materials.some((m) => m.toLowerCase().includes(q))) reasons.push('material');
+  if (craft.techniques.some((t) => t.toLowerCase().includes(q))) reasons.push('technique');
+  if (reasons.length === 0 && craft.shortDescription.toLowerCase().includes(q)) {
+    reasons.push('description');
+  }
+  return reasons;
+}
+
 export function filterCrafts({
   query = '',
   category = 'All',

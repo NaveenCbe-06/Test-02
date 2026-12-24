@@ -18,25 +18,33 @@ export function SearchInput({
   return (
     <div className={`relative ${className}`}>
       <Search
-        className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe"
+        className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-taupe"
         aria-hidden="true"
       />
       <input
         type="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        spellCheck={false}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && value) {
+            onChange('');
+          }
+        }}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="craft-input pl-10 pr-9"
+        className="craft-input min-h-[46px] pl-11 pr-11 text-base sm:min-h-[44px] sm:text-sm"
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange('')}
           aria-label="Clear search"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-taupe hover:bg-sand hover:text-ink cursor-pointer"
+          className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-taupe transition-colors hover:bg-sand hover:text-ink cursor-pointer"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
     </div>
