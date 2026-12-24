@@ -20,7 +20,7 @@ const primaryNav = [
 ];
 
 export function Navbar() {
-  const { savedCraftIds, completedLessonIds } = useCollection();
+  const { totalSavedCount, completedLessonIds } = useCollection();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { pathname } = useLocation();
 
@@ -67,9 +67,9 @@ export function Navbar() {
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 <span>{label}</span>
-                {label === 'Collection' && savedCraftIds.length > 0 && (
+                {label === 'Collection' && totalSavedCount > 0 && (
                   <span className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold text-terracotta-dark shadow-xs">
-                    {savedCraftIds.length}
+                    {totalSavedCount}
                   </span>
                 )}
               </NavLink>
@@ -90,10 +90,10 @@ export function Navbar() {
             <Link
               to="/collection"
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-stone bg-cream px-3.5 text-xs font-semibold text-ink shadow-xs transition-colors active:scale-[0.98] md:hidden"
-              aria-label={`Saved collection, ${savedCraftIds.length} crafts`}
+              aria-label={`Saved collection, ${totalSavedCount} items`}
             >
               <Bookmark className="h-4 w-4 text-terracotta" aria-hidden="true" />
-              <span>{savedCraftIds.length}</span>
+              <span>{totalSavedCount}</span>
             </Link>
 
             {/* Mobile Touch Drawer Button (>= 44x44px hit area) */}
@@ -158,9 +158,9 @@ export function Navbar() {
                     <span className="block text-sm font-semibold">{label}</span>
                     <span className="block truncate text-xs text-sepia">{description}</span>
                   </span>
-                  {label === 'Collection' && savedCraftIds.length > 0 && (
+                  {label === 'Collection' && totalSavedCount > 0 && (
                     <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs font-semibold text-terracotta-dark shadow-xs">
-                      {savedCraftIds.length}
+                      {totalSavedCount}
                     </span>
                   )}
                 </NavLink>
@@ -186,8 +186,8 @@ export function Navbar() {
             <div className="border-t border-stone bg-sand/60 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <div className="grid grid-cols-2 gap-3 text-center">
                 <div className="rounded-xl bg-cream px-3 py-2.5 border border-stone/70">
-                  <p className="font-serif text-xl font-medium text-ink">{savedCraftIds.length}</p>
-                  <p className="text-[11px] font-medium text-taupe">Saved Crafts</p>
+                  <p className="font-serif text-xl font-medium text-ink">{totalSavedCount}</p>
+                  <p className="text-[11px] font-medium text-taupe">Saved Items</p>
                 </div>
                 <div className="rounded-xl bg-cream px-3 py-2.5 border border-stone/70">
                   <p className="font-serif text-xl font-medium text-ink">{completedLessonIds.length}</p>
@@ -220,9 +220,9 @@ export function Navbar() {
             >
               <span className="relative">
                 <Icon className="h-5 w-5" aria-hidden="true" />
-                {label === 'Collection' && savedCraftIds.length > 0 && (
+                {label === 'Collection' && totalSavedCount > 0 && (
                   <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta px-1 text-[10px] font-bold text-cream">
-                    {savedCraftIds.length}
+                    {totalSavedCount}
                   </span>
                 )}
               </span>

@@ -218,6 +218,7 @@ export interface CollectionShelf {
 
 export interface CollectionState {
   savedCraftIds: string[];
+  savedLessonIds: string[];
   shelves: CollectionShelf[];
   notes: Record<string, string>;
   completedLessonIds: string[];

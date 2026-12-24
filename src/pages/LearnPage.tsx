@@ -18,6 +18,7 @@ import { useCollection } from '../context/CollectionContext';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
+import { SaveLessonButton } from '../components/craft/SaveLessonButton';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
 
@@ -247,12 +248,15 @@ export function LearnPage() {
                         <Badge tone={meta.badgeTone} className="text-[10px]">
                           {meta.label}
                         </Badge>
-                        {done && (
-                          <CheckCircle2
-                            className="h-4 w-4 shrink-0 text-sage"
-                            aria-label="Completed"
-                          />
-                        )}
+                        <div className="flex items-center gap-1.5">
+                          {done && (
+                            <CheckCircle2
+                              className="h-4 w-4 shrink-0 text-sage"
+                              aria-label="Completed"
+                            />
+                          )}
+                          <SaveLessonButton lessonId={item.id} lessonTitle={item.title} />
+                        </div>
                       </div>
 
                       <h3 className="craft-h3 mt-2 text-lg">{item.title}</h3>
@@ -310,7 +314,7 @@ export function LearnPage() {
                   <h2 className="craft-h2 mt-3">{activeLesson.title}</h2>
                   <p className="craft-lead mt-2 text-sm sm:text-base">{activeLesson.summary}</p>
 
-                  <div className="mt-4">
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
                     <Link
                       to={`/learn/${activeLesson.id}`}
                       className="craft-btn craft-btn-soft craft-btn-sm"
@@ -318,6 +322,12 @@ export function LearnPage() {
                       Open Full Lesson Page
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Link>
+                    <SaveLessonButton
+                      lessonId={activeLesson.id}
+                      lessonTitle={activeLesson.title}
+                      variant="pill"
+                      className="craft-btn-sm"
+                    />
                   </div>
 
                   {/* Craft / Technique Tags */}

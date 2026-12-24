@@ -16,6 +16,7 @@ import { craftsBySlug } from '../data/crafts';
 import type { LearningItemKind } from '../types/craft';
 import { useCollection } from '../context/CollectionContext';
 import { CraftCard } from '../components/craft/CraftCard';
+import { SaveLessonButton } from '../components/craft/SaveLessonButton';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { NotFoundPage } from './NotFoundPage';
@@ -116,6 +117,7 @@ export function LearningDetailPage() {
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             {completed ? 'Marked Complete' : 'Mark as Complete'}
           </Button>
+          <SaveLessonButton lessonId={item.id} lessonTitle={item.title} variant="pill" />
           {primaryCraft && (
             <Link
               to={`/crafts/${primaryCraft.slug}`}
