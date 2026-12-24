@@ -1272,6 +1272,24 @@ export function getCraftById(id: string): Craft | undefined {
   return craftsById[id];
 }
 
+export function getRelatedCrafts(target: Craft, limit = 3): Craft[] {
+  return crafts
+    .filter((candidate) => candidate.id !== target.id)
+    .map((candidate) => {
+      let score = 0;
+      if (candidate.category === target.category) score += 3;
+      if (candidate.region === target.region) score += 2;
+      const sharedMaterials = candidate.materialGroups.filter((m) =>
+        target.materialGroups.includes(m)
+      ).length;
+      score += sharedMaterials;
+      return { candidate, score };
+    })
+    .sort((a, b) => b.score - a.score || a.candidate.name.localeCompare(b.candidate.name))
+    .slice(0, limit)
+    .map(({ candidate }) => candidate);
+}
+
 export function getCraftMatchReasons(craft: Craft, rawQuery: string): string[] {
   const q = rawQuery.trim().toLowerCase();
   if (!q) return [];

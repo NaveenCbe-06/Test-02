@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   BookOpen,
   Clock,
   ExternalLink,
+  Globe2,
   Hammer,
   History,
   Leaf,
@@ -13,16 +14,26 @@ import {
   MapPin,
   Sparkles,
 } from 'lucide-react';
-import { craftsBySlug } from '../data/crafts';
+import { craftsBySlug, getRelatedCrafts } from '../data/crafts';
 import { glossaryById } from '../data/glossary';
 import { lessonsById } from '../data/lessons';
 import { useCollection } from '../context/CollectionContext';
 import { CraftArtwork } from '../components/craft/CraftArtwork';
+import { CraftCard } from '../components/craft/CraftCard';
 import { SaveButton } from '../components/craft/SaveButton';
 import { Badge } from '../components/ui/Badge';
 import { GlossaryTerm } from '../components/ui/GlossaryTerm';
 import { SectionHeader } from '../components/ui/SectionHeader';
 import { NotFoundPage } from './NotFoundPage';
+
+const sectionLinks = [
+  { id: 'story', label: 'Story' },
+  { id: 'materials', label: 'Materials & Techniques' },
+  { id: 'examples', label: 'Examples' },
+  { id: 'process', label: 'Steps' },
+  { id: 'learning', label: 'Learn' },
+  { id: 'related', label: 'Related Crafts' },
+];
 
 export function CraftDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -36,6 +47,11 @@ export function CraftDetailPage() {
     }
   }, [craft, markCraftExplored]);
 
+  const relatedCrafts = useMemo(
+    () => (craft ? getRelatedCrafts(craft, 3) : []),
+    [craft]
+  );
+
   if (!craft) {
     return <NotFoundPage />;
   }
@@ -48,19 +64,31 @@ export function CraftDetailPage() {
 
   return (
     <div className="space-y-12">
-      {/* Breadcrumb */}
-      <div>
+      {/* Breadcrumb & Section Quick Jump */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Link
           to="/explore"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-sepia transition-colors hover:text-terracotta-dark"
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-sepia transition-colors hover:text-terracotta-dark"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to Explore
+          Back to Craft Directory
         </Link>
+
+        <nav aria-label="Jump to section" className="flex flex-wrap gap-1.5">
+          {sectionLinks.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className="rounded-full border border-stone/80 bg-cream px-3 py-1 text-[11px] font-medium text-sepia transition-colors hover:border-terracotta/50 hover:text-ink"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </div>
 
       {/* Hero */}
-      <section className="overflow-hidden rounded-3xl border border-stone bg-cream shadow-xs">
+      <section className="craft-card-featured">
         <div className="grid lg:grid-cols-12">
           <div className="flex flex-col border-b border-stone/60 bg-sand lg:col-span-6 lg:border-b-0 lg:border-r">
             <div className="aspect-[16/10] flex-1">
@@ -70,141 +98,178 @@ export function CraftDetailPage() {
                 label={craft.illustration.alt}
               />
             </div>
-            <p className="border-t border-stone/50 bg-sand/70 px-5 py-2.5 text-xs italic text-sepia">
+            <p className="border-t border-stone/50 bg-sand/75 px-5 py-2.5 text-xs italic text-sepia">
               {craft.illustration.caption}
             </p>
           </div>
+
           <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="terracotta">{craft.category}</Badge>
               <Badge tone={craft.difficulty === 'Beginner' ? 'sage' : 'ochre'}>
                 {craft.difficulty}
               </Badge>
-              <Badge tone="indigo">{craft.region}</Badge>
+              <Badge tone="indigo">
+                <Globe2 className="h-3 w-3" aria-hidden="true" />
+                {craft.region}
+              </Badge>
             </div>
-            <h1 className="mt-4 font-serif text-3xl font-medium text-ink sm:text-4xl">
-              {craft.name}
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-sepia">{craft.shortDescription}</p>
 
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-sepia">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                {craft.origin}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <History className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                {craft.era}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                Est. {craft.estimatedLearningTime}
-              </span>
-            </div>
+            <h1 className="craft-h1 mt-4">{craft.name}</h1>
+            <p className="craft-lead mt-3">{craft.shortDescription}</p>
+
+            <dl className="mt-6 grid gap-3 border-t border-stone/60 pt-5 text-xs sm:grid-cols-2">
+              <div className="flex items-start gap-2 text-sepia">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+                <div>
+                  <dt className="font-semibold text-ink">Origin</dt>
+                  <dd>{craft.origin}</dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-2 text-sepia">
+                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+                <div>
+                  <dt className="font-semibold text-ink">Estimated Learning Time</dt>
+                  <dd>{craft.estimatedLearningTime} ({craft.timeToRead})</dd>
+                </div>
+              </div>
+              <div className="flex items-start gap-2 text-sepia sm:col-span-2">
+                <History className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+                <div>
+                  <dt className="font-semibold text-ink">Heritage Span</dt>
+                  <dd>{craft.era}</dd>
+                </div>
+              </div>
+            </dl>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <SaveButton craftId={craft.id} craftName={craft.name} variant="pill" />
               {lesson && (
                 <Link
                   to={`/learn?lesson=${lesson.id}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-stone bg-parchment px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-indigo/40 hover:bg-sand"
+                  className="craft-btn craft-btn-outline craft-btn-md"
                 >
                   <BookOpen className="h-4 w-4 text-indigo" aria-hidden="true" />
                   Open Lesson
                 </Link>
               )}
             </div>
+            <p className="mt-2.5 text-[11px] text-taupe">
+              {saved
+                ? 'Saved in your browser under My Collection.'
+                : 'Bookmark this craft to keep notes and revisit anytime.'}
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Overview & Cultural Context */}
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-stone bg-cream p-6 sm:p-7">
-          <h2 className="font-serif text-xl font-medium text-ink">In Plain Words</h2>
-          <p className="mt-3 text-sm leading-relaxed text-sepia">{craft.summary}</p>
+      {/* Story & Cultural Context */}
+      <section id="story" className="grid scroll-mt-24 gap-6 md:grid-cols-2">
+        <div className="craft-card p-6 sm:p-7">
+          <p className="craft-eyebrow">Overview</p>
+          <h2 className="craft-h2 mt-1.5">The Story</h2>
+          <p className="craft-body mt-3 text-[15px]">{craft.summary}</p>
         </div>
-        <div className="rounded-2xl border border-stone bg-cream p-6 sm:p-7">
-          <h2 className="font-serif text-xl font-medium text-ink">Cultural Context</h2>
-          <p className="mt-3 text-sm leading-relaxed text-sepia">{craft.culturalContext}</p>
+        <div className="craft-card p-6 sm:p-7">
+          <p className="craft-eyebrow">Heritage</p>
+          <h2 className="craft-h2 mt-1.5">Cultural Context</h2>
+          <p className="craft-body mt-3 text-[15px]">{craft.culturalContext}</p>
         </div>
       </section>
 
-      {/* Materials, Techniques & Tools */}
-      <section className="grid gap-6 md:grid-cols-3">
-        <div className="craft-card p-6">
-          <div className="flex items-center gap-2 text-terracotta-dark">
-            <Leaf className="h-4.5 w-4.5" aria-hidden="true" />
-            <h2 className="font-serif text-xl font-medium text-ink">Materials</h2>
-          </div>
-          <ul className="mt-4 space-y-2.5">
-            {craft.materials.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" aria-hidden="true" />
-                <span>{item}</span>
-              </li>
+      {/* Materials, Core Techniques & Tools */}
+      <section id="materials" className="scroll-mt-24 space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <SectionHeader
+            eyebrow="What Goes Into It"
+            title="Materials, techniques & tools"
+          />
+          <div className="flex flex-wrap gap-1.5">
+            {craft.materialGroups.map((group) => (
+              <Link
+                key={group}
+                to={`/explore?material=${encodeURIComponent(group)}`}
+                className="craft-chip text-[11px]"
+              >
+                {group}
+              </Link>
             ))}
-          </ul>
+          </div>
         </div>
 
-        <div className="craft-card p-6">
-          <div className="flex items-center gap-2 text-sage">
-            <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
-            <h2 className="font-serif text-xl font-medium text-ink">Core Techniques</h2>
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="craft-card p-6">
+            <div className="flex items-center gap-2 text-terracotta-dark">
+              <Leaf className="h-4.5 w-4.5" aria-hidden="true" />
+              <h3 className="craft-h3">Materials</h3>
+            </div>
+            <ul className="mt-4 space-y-2.5">
+              {craft.materials.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-4 space-y-2.5">
-            {craft.techniques.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
 
-        <div className="craft-card p-6">
-          <div className="flex items-center gap-2 text-indigo">
-            <Hammer className="h-4.5 w-4.5" aria-hidden="true" />
-            <h2 className="font-serif text-xl font-medium text-ink">Traditional Tools</h2>
+          <div className="craft-card p-6">
+            <div className="flex items-center gap-2 text-sage">
+              <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+              <h3 className="craft-h3">Core Techniques</h3>
+            </div>
+            <ul className="mt-4 space-y-2.5">
+              {craft.techniques.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-4 space-y-2.5">
-            {craft.tools.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo" aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+
+          <div className="craft-card p-6">
+            <div className="flex items-center gap-2 text-indigo">
+              <Hammer className="h-4.5 w-4.5" aria-hidden="true" />
+              <h3 className="craft-h3">Traditional Tools</h3>
+            </div>
+            <ul className="mt-4 space-y-2.5">
+              {craft.tools.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
       {/* Illustrative Examples */}
-      <section className="space-y-6">
+      <section id="examples" className="scroll-mt-24 space-y-6">
         <SectionHeader
           eyebrow="Visual Study"
           title="Illustrative examples"
-          description="Notice how color palettes, repeating geometry, and focal motifs give this craft its signature feel."
+          description={`Three study variations highlighting signature motifs and palettes found in ${craft.name}.`}
         />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {craft.examples.map((ex) => (
             <figure
               key={ex.id}
-              className="overflow-hidden rounded-2xl border border-stone bg-cream shadow-xs"
+              className="craft-card overflow-hidden"
             >
               <div className="aspect-[16/10] border-b border-stone/60 bg-sand">
                 <CraftArtwork
-                  patternKey={craft.patternKey}
+                  patternKey={craft.illustration.patternKey}
                   palette={ex.palette}
                   variant={ex.variant}
                   label={`${ex.title} motif example`}
                 />
               </div>
               <figcaption className="p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-terracotta">
-                  {ex.motif}
-                </p>
-                <h3 className="mt-1 font-serif text-lg font-medium text-ink">{ex.title}</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-sepia">{ex.caption}</p>
+                <p className="craft-eyebrow">{ex.motif}</p>
+                <h3 className="craft-h3 mt-1">{ex.title}</h3>
+                <p className="craft-body mt-1.5 text-xs">{ex.caption}</p>
                 <div className="mt-3.5 flex items-center gap-2">
                   {ex.palette.map((color) => (
                     <span
@@ -214,7 +279,7 @@ export function CraftDetailPage() {
                       className="h-4 w-4 rounded-full border border-ink/15"
                     />
                   ))}
-                  <span className="text-[11px] text-sepia/80">Study palette</span>
+                  <span className="text-[11px] text-taupe">Study palette</span>
                 </div>
               </figcaption>
             </figure>
@@ -223,23 +288,23 @@ export function CraftDetailPage() {
       </section>
 
       {/* Step-by-Step Process */}
-      <section className="space-y-6">
+      <section id="process" className="scroll-mt-24 space-y-6">
         <SectionHeader
           eyebrow="How It Is Made"
           title="Step-by-step overview"
-          description="A calm breakdown of the core stages from raw materials to finished piece."
+          description={`Follow how artisans create ${craft.name}, from raw preparation to finishing touches.`}
         />
         <div className="grid gap-4 md:grid-cols-2">
           {craft.processSteps.map((ps) => (
-            <div key={ps.step} className="rounded-2xl border border-stone bg-cream p-6">
+            <div key={ps.step} className="craft-card p-6">
               <div className="flex items-start gap-4">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-terracotta/12 font-serif text-sm font-semibold text-terracotta-dark">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-terracotta-soft font-serif text-sm font-semibold text-terracotta-dark">
                   {ps.step}
                 </span>
                 <div>
-                  <h3 className="font-serif text-lg font-medium text-ink">{ps.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-sepia">{ps.description}</p>
-                  <p className="mt-3 inline-flex items-start gap-1.5 rounded-xl bg-sand/70 px-3 py-2 text-xs text-sepia">
+                  <h3 className="craft-h3">{ps.title}</h3>
+                  <p className="craft-body mt-1.5">{ps.description}</p>
+                  <p className="mt-3 inline-flex items-start gap-1.5 rounded-xl bg-sand/75 px-3 py-2 text-xs text-sepia">
                     <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ochre" aria-hidden="true" />
                     <span>{ps.tip}</span>
                   </p>
@@ -252,11 +317,11 @@ export function CraftDetailPage() {
 
       {/* Links to Learning Material */}
       {craft.learningLinks.length > 0 && (
-        <section className="space-y-5">
+        <section id="learning" className="scroll-mt-24 space-y-5">
           <SectionHeader
             eyebrow="Keep Learning"
-            title="Recommended learning material"
-            description="Curated guides, interactive lessons, and trusted references to deepen your understanding."
+            title="Learning material for this craft"
+            description={`Estimated introductory study: ${craft.estimatedLearningTime}. Explore curated guides and references below.`}
           />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {craft.learningLinks.map((link) => {
@@ -311,9 +376,9 @@ export function CraftDetailPage() {
 
       {/* Glossary Terms */}
       {relatedGlossary.length > 0 && (
-        <section className="rounded-2xl border border-stone bg-cream p-6 sm:p-7">
-          <h2 className="font-serif text-xl font-medium text-ink">Key terms to know</h2>
-          <p className="mt-1.5 text-sm text-sepia">
+        <section className="craft-card p-6 sm:p-7">
+          <h2 className="craft-h3">Key terms to know</h2>
+          <p className="craft-body mt-1.5">
             Tap any highlighted word for a quick plain-language definition.
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
@@ -325,18 +390,18 @@ export function CraftDetailPage() {
       )}
 
       {/* Personal Note & Shelves */}
-      <section className="rounded-2xl border border-stone bg-sand/50 p-6 sm:p-7">
+      <section className="craft-card-soft p-6 sm:p-7">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="font-serif text-xl font-medium text-ink">Your study note & shelves</h2>
-            <p className="mt-1 text-sm text-sepia">
+            <h2 className="craft-h3">Your study note & shelves</h2>
+            <p className="craft-body mt-1">
               Saved locally in your browser so you can capture ideas as you explore.
             </p>
           </div>
           {saved && (
             <Link
               to="/collection"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-terracotta-dark hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta-dark hover:underline"
             >
               Open My Collection
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -359,7 +424,7 @@ export function CraftDetailPage() {
             />
           </div>
           <div className="lg:col-span-5">
-            <p className="mb-2 text-xs font-medium text-sepia">Add to a shelf</p>
+            <p className="craft-label mb-2">Add to a shelf</p>
             <div className="flex flex-wrap gap-2">
               {shelves.map((shelf) => {
                 const inShelf = shelf.craftIds.includes(craft.id);
@@ -368,11 +433,7 @@ export function CraftDetailPage() {
                     key={shelf.id}
                     type="button"
                     onClick={() => toggleCraftInShelf(shelf.id, craft.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                      inShelf
-                        ? 'border-indigo bg-indigo text-cream'
-                        : 'border-stone bg-cream text-sepia hover:border-indigo/40 hover:text-ink'
-                    }`}
+                    className={`craft-chip ${inShelf ? 'craft-chip-indigo-active' : ''}`}
                   >
                     {inShelf ? `✓ ${shelf.name}` : `+ ${shelf.name}`}
                   </button>
@@ -382,6 +443,28 @@ export function CraftDetailPage() {
           </div>
         </div>
       </section>
+
+      {/* Related Crafts (Dynamically Selected from Data) */}
+      {relatedCrafts.length > 0 && (
+        <section id="related" className="scroll-mt-24 space-y-6 border-t border-stone/70 pt-10">
+          <SectionHeader
+            eyebrow="Continue Exploring"
+            title="Related crafts you may enjoy"
+            description={`Selected based on crafts that share ${craft.name}’s category, region, or materials.`}
+            action={
+              <Link to="/explore" className="craft-btn craft-btn-outline craft-btn-sm">
+                View all crafts
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedCrafts.map((item) => (
+              <CraftCard key={item.id} craft={item} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
