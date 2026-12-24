@@ -95,6 +95,8 @@ interface CollectionContextValue {
   setLessonStatus: (lessonId: string, status: LearningStatus) => void;
   markLessonComplete: (lessonId: string) => void;
   isLessonComplete: (lessonId: string) => boolean;
+  exportCollectionJson: () => string;
+  importCollectionJson: (raw: string) => { ok: boolean; message: string };
 }
 
 const CollectionContext = createContext<CollectionContextValue | null>(null);
@@ -290,6 +292,68 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       markLessonComplete: (lessonId) => setLessonStatus(lessonId, 'completed'),
       isLessonComplete: (lessonId) =>
         (state.lessonProgress[lessonId] ?? 'not-started') === 'completed',
+      exportCollectionJson: () => JSON.stringify(state, null, 2),
+      importCollectionJson: (raw) => {
+        try {
+          const parsed = JSON.parse(raw) as Partial<CollectionState>;
+          if (!parsed || typeof parsed !== 'object') {
+            return { ok: false, message: 'The selected file is not a valid Craftora backup.' };
+          }
+          const shelves =
+            Array.isArray(parsed.shelves) && parsed.shelves.length > 0
+              ? parsed.shelves.map((s) => ({
+                  id: String(s.id ?? `shelf-${Date.now()}`),
+                  name: String(s.name ?? 'Saved List'),
+                  craftIds: Array.isArray(s.craftIds) ? s.craftIds.filter((x) => typeof x === 'string') : [],
+                  lessonIds: Array.isArray(s.lessonIds) ? s.lessonIds.filter((x) => typeof x === 'string') : [],
+                }))
+              : DEFAULT_STATE.shelves;
+
+          const progress: Record<string, LearningStatus> = {};
+          if (parsed.lessonProgress && typeof parsed.lessonProgress === 'object') {
+            for (const [k, v] of Object.entries(parsed.lessonProgress)) {
+              if (v === 'in-progress' || v === 'completed') progress[k] = v;
+            }
+          }
+          if (Array.isArray(parsed.completedLessonIds)) {
+            for (const id of parsed.completedLessonIds) {
+              if (typeof id === 'string' && !progress[id]) progress[id] = 'completed';
+            }
+          }
+
+          const nextState: CollectionState = {
+            savedCraftIds: Array.isArray(parsed.savedCraftIds)
+              ? parsed.savedCraftIds.filter((x) => typeof x === 'string')
+              : [],
+            savedLessonIds: Array.isArray(parsed.savedLessonIds)
+              ? parsed.savedLessonIds.filter((x) => typeof x === 'string')
+              : [],
+            shelves,
+            notes:
+              parsed.notes && typeof parsed.notes === 'object'
+                ? Object.fromEntries(
+                    Object.entries(parsed.notes).filter(
+                      ([, v]) => typeof v === 'string'
+                    )
+                  )
+                : {},
+            lessonProgress: progress,
+            completedLessonIds: Object.entries(progress)
+              .filter(([, v]) => v === 'completed')
+              .map(([id]) => id),
+            exploredCraftIds: Array.isArray(parsed.exploredCraftIds)
+              ? parsed.exploredCraftIds.filter((x) => typeof x === 'string')
+              : [],
+          };
+          setState(nextState);
+          return {
+            ok: true,
+            message: `Restored ${nextState.savedCraftIds.length} crafts and ${nextState.savedLessonIds.length} learning items.`,
+          };
+        } catch {
+          return { ok: false, message: 'Could not read that JSON file. Please pick a valid backup.' };
+        }
+      },
     };
   }, [state]);
 

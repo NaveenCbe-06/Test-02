@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,10 +8,13 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Download,
   FolderPlus,
+  HardDrive,
   Lightbulb,
   Sparkles,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { craftsById } from '../data/crafts';
 import { lessonsById } from '../data/lessons';
@@ -56,12 +59,37 @@ export function CollectionPage() {
     removeSavedLesson,
     clearAllSaved,
     getLessonStatus,
+    exportCollectionJson,
+    importCollectionJson,
   } = useCollection();
 
   const [tab, setTab] = useState<CollectionTab>('all');
   const [activeShelfId, setActiveShelfId] = useState<string>('all');
   const [newShelfName, setNewShelfName] = useState('');
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [backupFeedback, setBackupFeedback] = useState<{ ok: boolean; message: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = () => {
+    const json = exportCollectionJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'craftora-collection-backup.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupFeedback({ ok: true, message: 'Backup downloaded as craftora-collection-backup.json.' });
+  };
+
+  const handleImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    const result = importCollectionJson(text);
+    setBackupFeedback(result);
+    e.target.value = '';
+  };
 
   const handleCreateShelf = (e: FormEvent) => {
     e.preventDefault();
@@ -153,6 +181,56 @@ export function CollectionPage() {
           </p>
         </div>
       </div>
+
+      {/* Local Storage Notice & Portable Backup */}
+      <section className="craft-card-soft flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="flex items-start gap-3">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-cream text-indigo shadow-xs">
+            <HardDrive className="h-4.5 w-4.5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-ink">No account required — saved locally</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-sepia">
+              Your saved items, lists, notes, and optional progress stay in this browser via local
+              storage. No backend authentication is configured, so export a backup anytime to move
+              them to another device.
+            </p>
+            {backupFeedback && (
+              <p
+                role="status"
+                className={`mt-1.5 text-xs font-medium ${
+                  backupFeedback.ok ? 'text-sage' : 'text-terracotta-dark'
+                }`}
+              >
+                {backupFeedback.message}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Export Backup
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            Import Backup
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImport}
+            className="sr-only"
+            aria-label="Import Craftora backup file"
+          />
+        </div>
+      </section>
 
       {/* Simple Lists / Collections Manager (Mobile-Friendly) */}
       <section className="craft-card space-y-4 p-4 sm:p-6">
