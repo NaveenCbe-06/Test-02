@@ -109,6 +109,12 @@ export interface Craft {
   tools: string[];
   /** Estimated time for a beginner to complete an introductory study */
   estimatedLearningTime: string;
+  /** Numeric learning duration in minutes for accurate filtering and sorting */
+  estimatedLearningMinutes: number;
+  /** Canonical material groups for clean directory filtering */
+  materialGroups: MaterialGroup[];
+  /** ISO date when the craft entry was added to Craftora (YYYY-MM-DD) */
+  dateAdded: string;
   /** Quick skim reading duration for the overview page */
   timeToRead: string;
   /** Structured illustration metadata (supports SVG artwork or future photo URL) */
@@ -127,10 +133,25 @@ export interface Craft {
   learningLinks: LearningLink[];
 }
 
+export type MaterialGroup =
+  | 'Cotton & Linen'
+  | 'Natural Dyes'
+  | 'Wood'
+  | 'Clay & Glaze'
+  | 'Lacquer & Metal'
+  | 'Wax & Resin'
+  | 'Thread & Yarn'
+  | 'Paper'
+  | 'Grasses & Fiber';
+
+export type LearningTimeRange = 'All' | 'quick' | 'medium' | 'deep';
+
 export interface CraftFilterOptions {
   query?: string;
   category?: CraftCategory | 'All';
   region?: CraftRegion | 'All';
+  material?: MaterialGroup | 'All';
+  learningTime?: LearningTimeRange;
   difficulty?: DifficultyLevel | 'All';
 }
 

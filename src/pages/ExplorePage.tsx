@@ -1,28 +1,56 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Compass, RotateCcw, Search } from 'lucide-react';
+import { Compass, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   craftCategories,
+  craftMaterialGroups,
   craftRegions,
   crafts,
   filterCrafts,
   getCraftMatchReasons,
+  learningTimeOptions,
 } from '../data/crafts';
-import type { CraftCategory, CraftRegion, DifficultyLevel } from '../types/craft';
+import type {
+  CraftCategory,
+  CraftRegion,
+  LearningTimeRange,
+  MaterialGroup,
+} from '../types/craft';
 import { CraftCard } from '../components/craft/CraftCard';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
 
-const difficulties: DifficultyLevel[] = ['Beginner', 'Intermediate'];
 const quickSuggestions = ['indigo', 'clay', 'carving', 'Morocco', 'Ceramics', 'stitching'];
-type SortOption = 'curated' | 'name' | 'region';
+
+type SortOption =
+  | 'curated'
+  | 'alpha-asc'
+  | 'alpha-desc'
+  | 'recent'
+  | 'shortest'
+  | 'region';
+
+const validSorts: SortOption[] = [
+  'curated',
+  'alpha-asc',
+  'alpha-desc',
+  'recent',
+  'shortest',
+  'region',
+];
+
+const validTimes: LearningTimeRange[] = ['All', 'quick', 'medium', 'deep'];
 
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
+
   const initialCategory = searchParams.get('category') as CraftCategory | null;
   const initialRegion = searchParams.get('region') as CraftRegion | null;
+  const initialMaterial = searchParams.get('material') as MaterialGroup | null;
+  const initialTime = searchParams.get('time') as LearningTimeRange | null;
+  const initialSort = searchParams.get('sort') as SortOption | null;
   const initialQuery = searchParams.get('q') ?? '';
 
   const [query, setQuery] = useState(initialQuery);
@@ -32,8 +60,15 @@ export function ExplorePage() {
   const [region, setRegion] = useState<CraftRegion | 'All'>(
     initialRegion && craftRegions.includes(initialRegion) ? initialRegion : 'All'
   );
-  const [difficulty, setDifficulty] = useState<DifficultyLevel | 'All'>('All');
-  const [sortBy, setSortBy] = useState<SortOption>('curated');
+  const [material, setMaterial] = useState<MaterialGroup | 'All'>(
+    initialMaterial && craftMaterialGroups.includes(initialMaterial) ? initialMaterial : 'All'
+  );
+  const [learningTime, setLearningTime] = useState<LearningTimeRange>(
+    initialTime && validTimes.includes(initialTime) ? initialTime : 'All'
+  );
+  const [sortBy, setSortBy] = useState<SortOption>(
+    initialSort && validSorts.includes(initialSort) ? initialSort : 'curated'
+  );
 
   const updateParam = (key: string, value: string, emptyValue = 'All') => {
     const next = new URLSearchParams(searchParams);
@@ -60,50 +95,123 @@ export function ExplorePage() {
     updateParam('region', next);
   };
 
+  const handleMaterialChange = (next: MaterialGroup | 'All') => {
+    setMaterial(next);
+    updateParam('material', next);
+  };
+
+  const handleTimeChange = (next: LearningTimeRange) => {
+    setLearningTime(next);
+    updateParam('time', next);
+  };
+
+  const handleSortChange = (next: SortOption) => {
+    setSortBy(next);
+    updateParam('sort', next, 'curated');
+  };
+
   const applySuggestion = (term: string) => {
     setCategory('All');
     setRegion('All');
-    setDifficulty('All');
+    setMaterial('All');
+    setLearningTime('All');
     setQuery(term);
-    setSearchParams({ q: term }, { replace: true });
+    const next = new URLSearchParams();
+    next.set('q', term);
+    if (sortBy !== 'curated') next.set('sort', sortBy);
+    setSearchParams(next, { replace: true });
   };
 
   const resetFilters = () => {
     setQuery('');
     setCategory('All');
     setRegion('All');
-    setDifficulty('All');
+    setMaterial('All');
+    setLearningTime('All');
     setSortBy('curated');
     setSearchParams({}, { replace: true });
   };
 
   const filtered = useMemo(() => {
-    const matches = filterCrafts({ query, category, region, difficulty });
-    if (sortBy === 'name') {
-      return [...matches].sort((a, b) => a.name.localeCompare(b.name));
+    const matches = filterCrafts({ query, category, region, material, learningTime });
+    const sorted = [...matches];
+    switch (sortBy) {
+      case 'alpha-asc':
+        return sorted.sort((a, b) => a.name.localeCompare(b.name));
+      case 'alpha-desc':
+        return sorted.sort((a, b) => b.name.localeCompare(a.name));
+      case 'recent':
+        return sorted.sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
+      case 'shortest':
+        return sorted.sort(
+          (a, b) => a.estimatedLearningMinutes - b.estimatedLearningMinutes || a.name.localeCompare(b.name)
+        );
+      case 'region':
+        return sorted.sort(
+          (a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name)
+        );
+      default:
+        return sorted;
     }
-    if (sortBy === 'region') {
-      return [...matches].sort(
-        (a, b) => a.region.localeCompare(b.region) || a.name.localeCompare(b.name)
-      );
-    }
-    return matches;
-  }, [query, category, region, difficulty, sortBy]);
+  }, [query, category, region, material, learningTime, sortBy]);
 
   const trimmedQuery = query.trim();
-  const hasActiveFilters =
-    trimmedQuery !== '' || category !== 'All' || region !== 'All' || difficulty !== 'All';
+
+  // Build explicit active filter pill list so learners can see & clear each individually
+  const activeFilterPills = useMemo(() => {
+    const pills: { id: string; label: string; onRemove: () => void }[] = [];
+    if (trimmedQuery) {
+      pills.push({
+        id: 'q',
+        label: `Search: “${trimmedQuery}”`,
+        onRemove: () => handleQueryChange(''),
+      });
+    }
+    if (category !== 'All') {
+      pills.push({
+        id: 'category',
+        label: `Category: ${category}`,
+        onRemove: () => handleCategoryChange('All'),
+      });
+    }
+    if (region !== 'All') {
+      pills.push({
+        id: 'region',
+        label: `Region: ${region}`,
+        onRemove: () => handleRegionChange('All'),
+      });
+    }
+    if (material !== 'All') {
+      pills.push({
+        id: 'material',
+        label: `Material: ${material}`,
+        onRemove: () => handleMaterialChange('All'),
+      });
+    }
+    if (learningTime !== 'All') {
+      const opt = learningTimeOptions.find((o) => o.value === learningTime);
+      pills.push({
+        id: 'time',
+        label: `Time: ${opt?.label ?? learningTime}`,
+        onRemove: () => handleTimeChange('All'),
+      });
+    }
+    return pills;
+  }, [trimmedQuery, category, region, material, learningTime]);
+
+  const hasActiveFilters = activeFilterPills.length > 0 || sortBy !== 'curated';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <SectionHeader
         eyebrow="Craft Directory"
         title="Explore traditional crafts"
-        description={`Browse ${crafts.length} curated traditions across ${craftRegions.length} regions. Search by name, region, material, technique, or category.`}
+        description={`Browse ${crafts.length} curated traditions across ${craftRegions.length} regions. Combine filters for region, category, material, and learning time—or sort to find your next read.`}
       />
 
-      {/* Search, Quick Suggestions, Filters & Sort */}
-      <div className="craft-card space-y-4 p-4 sm:p-6">
+      {/* Search, Filters & Sort Panel */}
+      <div className="craft-card space-y-5 p-4 sm:p-6">
+        {/* Search */}
         <div className="space-y-2.5">
           <SearchInput
             value={query}
@@ -131,88 +239,157 @@ export function ExplorePage() {
           </div>
         </div>
 
-        <div className="grid gap-3 border-t border-stone/60 pt-4 sm:grid-cols-3">
-          <select
-            value={region}
-            onChange={(e) => handleRegionChange(e.target.value as CraftRegion | 'All')}
-            aria-label="Filter by region"
-            className="craft-select min-h-[44px]"
-          >
-            <option value="All">All Regions</option>
-            {craftRegions.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
+        {/* Region, Material, Learning Time & Sort Selects */}
+        <div className="grid gap-3 border-t border-stone/60 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label htmlFor="filter-region" className="craft-label">
+              Region
+            </label>
+            <select
+              id="filter-region"
+              value={region}
+              onChange={(e) => handleRegionChange(e.target.value as CraftRegion | 'All')}
+              className="craft-select min-h-[44px]"
+            >
+              <option value="All">All Regions</option>
+              {craftRegions.map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as DifficultyLevel | 'All')}
-            aria-label="Filter by level"
-            className="craft-select min-h-[44px]"
-          >
-            <option value="All">All Levels</option>
-            {difficulties.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
+          <div>
+            <label htmlFor="filter-material" className="craft-label">
+              Material
+            </label>
+            <select
+              id="filter-material"
+              value={material}
+              onChange={(e) => handleMaterialChange(e.target.value as MaterialGroup | 'All')}
+              className="craft-select min-h-[44px]"
+            >
+              <option value="All">All Materials</option>
+              {craftMaterialGroups.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortOption)}
-            aria-label="Sort crafts"
-            className="craft-select min-h-[44px]"
-          >
-            <option value="curated">Sort: Curated</option>
-            <option value="name">Sort: A–Z</option>
-            <option value="region">Sort: Region</option>
-          </select>
+          <div>
+            <label htmlFor="filter-time" className="craft-label">
+              Estimated Learning Time
+            </label>
+            <select
+              id="filter-time"
+              value={learningTime}
+              onChange={(e) => handleTimeChange(e.target.value as LearningTimeRange)}
+              className="craft-select min-h-[44px]"
+            >
+              {learningTimeOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="sort-crafts" className="craft-label">
+              Sort By
+            </label>
+            <select
+              id="sort-crafts"
+              value={sortBy}
+              onChange={(e) => handleSortChange(e.target.value as SortOption)}
+              className="craft-select min-h-[44px]"
+            >
+              <option value="curated">Curated Order</option>
+              <option value="recent">Recently Added</option>
+              <option value="alpha-asc">Alphabetical (A–Z)</option>
+              <option value="alpha-desc">Alphabetical (Z–A)</option>
+              <option value="shortest">Shortest Learning Time</option>
+              <option value="region">Region (A–Z)</option>
+            </select>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-stone/60 pt-4">
-          <button
-            type="button"
-            onClick={() => handleCategoryChange('All')}
-            className={`craft-chip min-h-[36px] ${category === 'All' ? 'craft-chip-active' : ''}`}
-          >
-            All Categories
-          </button>
-          {craftCategories.map((cat) => (
+        {/* Category Filter Chips */}
+        <div className="space-y-2 border-t border-stone/60 pt-4">
+          <p className="craft-label flex items-center gap-1.5">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
+            Category
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={cat}
               type="button"
-              onClick={() => handleCategoryChange(cat)}
-              className={`craft-chip min-h-[36px] ${category === cat ? 'craft-chip-active' : ''}`}
+              onClick={() => handleCategoryChange('All')}
+              className={`craft-chip min-h-[36px] ${category === 'All' ? 'craft-chip-active' : ''}`}
             >
-              {cat}
+              All Categories
             </button>
-          ))}
+            {craftCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => handleCategoryChange(cat)}
+                className={`craft-chip min-h-[36px] ${category === cat ? 'craft-chip-active' : ''}`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Active Filters Summary & Result Count */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-taupe">
+          <p aria-live="polite">
+            Showing <span className="font-semibold text-ink">{filtered.length}</span> of{' '}
+            <span className="font-semibold text-ink">{crafts.length}</span>{' '}
+            {crafts.length === 1 ? 'craft' : 'crafts'}
+            {activeFilterPills.length > 0 && (
+              <>
+                {' '}
+                · <span className="text-terracotta-dark">{activeFilterPills.length} active</span>
+              </>
+            )}
+          </p>
 
           {hasActiveFilters && (
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-terracotta-dark hover:bg-sand cursor-pointer"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-terracotta/25 bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta-dark transition-colors hover:bg-clay cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset all
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Reset all filters
             </button>
           )}
         </div>
-      </div>
 
-      {/* Results Count */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-taupe">
-        <p aria-live="polite">
-          Showing <span className="font-semibold text-ink">{filtered.length}</span> of{' '}
-          <span className="font-semibold text-ink">{crafts.length}</span>{' '}
-          {crafts.length === 1 ? 'craft' : 'crafts'}
-          {trimmedQuery && (
-            <>
-              {' '}for <span className="font-semibold text-terracotta-dark">“{trimmedQuery}”</span>
-            </>
-          )}
-        </p>
-        {hasActiveFilters && <p className="text-sepia">Filtered view active</p>}
+        {activeFilterPills.length > 0 && (
+          <div
+            aria-label="Active filters"
+            className="flex flex-wrap items-center gap-2 rounded-2xl border border-stone/70 bg-sand/60 px-4 py-3"
+          >
+            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-sepia">
+              Active filters:
+            </span>
+            {activeFilterPills.map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={pill.onRemove}
+                aria-label={`Remove filter ${pill.label}`}
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-indigo/25 bg-cream px-3 py-1 text-xs font-medium text-indigo shadow-xs transition-colors hover:border-terracotta/50 hover:text-terracotta-dark cursor-pointer"
+              >
+                <span>{pill.label}</span>
+                <X className="h-3 w-3" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Directory Grid or Helpful Empty State */}
@@ -239,9 +416,9 @@ export function ExplorePage() {
           title={
             trimmedQuery
               ? `No crafts matched “${trimmedQuery}”`
-              : 'No matching crafts found'
+              : 'No crafts match these filters'
           }
-          description="Try a shorter keyword like a material (indigo, clay), a technique (carving, stitching), a region (Morocco, Japan), or reset your filters."
+          description="Try removing one of your active filters above, searching a broader keyword, or resetting everything to browse all 10 crafts."
           action={
             <div className="flex flex-col items-center gap-4">
               <div className="flex flex-wrap justify-center gap-2">
@@ -256,7 +433,7 @@ export function ExplorePage() {
                   </button>
                 ))}
               </div>
-              <Button onClick={resetFilters}>Reset search & filters</Button>
+              <Button onClick={resetFilters}>Reset all filters</Button>
             </div>
           }
         />

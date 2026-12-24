@@ -1,4 +1,9 @@
-import type { Craft, CraftFilterOptions } from '../types/craft';
+import type {
+  Craft,
+  CraftFilterOptions,
+  LearningTimeRange,
+  MaterialGroup,
+} from '../types/craft';
 
 export const crafts: Craft[] = [
   {
@@ -14,6 +19,9 @@ export const crafts: Craft[] = [
     era: 'Over 500 years of living heritage',
     accentColor: '#C15435',
     estimatedLearningTime: '25 min intro',
+    estimatedLearningMinutes: 25,
+    materialGroups: ['Cotton & Linen', 'Natural Dyes', 'Wood'],
+    dateAdded: '2026-11-10',
     timeToRead: '5 min read',
     patternKey: 'block-print',
     illustration: {
@@ -143,6 +151,9 @@ export const crafts: Craft[] = [
     era: 'Late 15th century to present',
     accentColor: '#B97E26',
     estimatedLearningTime: '35 min intro',
+    estimatedLearningMinutes: 35,
+    materialGroups: ['Clay & Glaze', 'Lacquer & Metal'],
+    dateAdded: '2026-11-18',
     timeToRead: '4 min read',
     patternKey: 'kintsugi',
     illustration: {
@@ -264,6 +275,9 @@ export const crafts: Craft[] = [
     era: 'Pre-Hispanic roots, thriving today',
     accentColor: '#2C4468',
     estimatedLearningTime: '30 min intro',
+    estimatedLearningMinutes: 30,
+    materialGroups: ['Thread & Yarn', 'Natural Dyes', 'Cotton & Linen'],
+    dateAdded: '2026-11-24',
     timeToRead: '5 min read',
     patternKey: 'weaving',
     illustration: {
@@ -384,6 +398,9 @@ export const crafts: Craft[] = [
     era: '10th century to present',
     accentColor: '#2F6263',
     estimatedLearningTime: '35 min intro',
+    estimatedLearningMinutes: 35,
+    materialGroups: ['Clay & Glaze'],
+    dateAdded: '2026-12-01',
     timeToRead: '5 min read',
     patternKey: 'zellige',
     illustration: {
@@ -504,6 +521,9 @@ export const crafts: Craft[] = [
     era: 'Centuries-old court & folk tradition',
     accentColor: '#5B3A24',
     estimatedLearningTime: '35 min intro',
+    estimatedLearningMinutes: 35,
+    materialGroups: ['Cotton & Linen', 'Wax & Resin', 'Natural Dyes'],
+    dateAdded: '2026-12-18',
     timeToRead: '5 min read',
     patternKey: 'batik',
     illustration: {
@@ -624,6 +644,9 @@ export const crafts: Craft[] = [
     era: 'Edo period (1603–1868)',
     accentColor: '#253652',
     estimatedLearningTime: '20 min intro',
+    estimatedLearningMinutes: 20,
+    materialGroups: ['Cotton & Linen', 'Thread & Yarn'],
+    dateAdded: '2026-12-05',
     timeToRead: '4 min read',
     patternKey: 'sashiko',
     illustration: {
@@ -744,6 +767,9 @@ export const crafts: Craft[] = [
     era: '15th century to present',
     accentColor: '#3B322A',
     estimatedLearningTime: '25 min intro',
+    estimatedLearningMinutes: 25,
+    materialGroups: ['Wood', 'Paper'],
+    dateAdded: '2026-12-08',
     timeToRead: '4 min read',
     patternKey: 'woodcut',
     illustration: {
@@ -864,6 +890,9 @@ export const crafts: Craft[] = [
     era: 'Thousands of years of living tradition',
     accentColor: '#7A5F30',
     estimatedLearningTime: '20 min intro',
+    estimatedLearningMinutes: 20,
+    materialGroups: ['Grasses & Fiber'],
+    dateAdded: '2026-12-11',
     timeToRead: '4 min read',
     patternKey: 'basketry',
     illustration: {
@@ -983,6 +1012,9 @@ export const crafts: Craft[] = [
     era: 'Late 15th century to present',
     accentColor: '#25547E',
     estimatedLearningTime: '30 min intro',
+    estimatedLearningMinutes: 30,
+    materialGroups: ['Clay & Glaze'],
+    dateAdded: '2026-12-20',
     timeToRead: '5 min read',
     patternKey: 'iznik',
     illustration: {
@@ -1104,6 +1136,9 @@ export const crafts: Craft[] = [
     era: 'Mid-20th century folk tradition',
     accentColor: '#C15435',
     estimatedLearningTime: '20 min intro',
+    estimatedLearningMinutes: 20,
+    materialGroups: ['Cotton & Linen', 'Thread & Yarn', 'Grasses & Fiber'],
+    dateAdded: '2026-12-22',
     timeToRead: '4 min read',
     patternKey: 'arpillera',
     illustration: {
@@ -1215,6 +1250,16 @@ export const crafts: Craft[] = [
 
 export const craftCategories = Array.from(new Set(crafts.map((c) => c.category)));
 export const craftRegions = Array.from(new Set(crafts.map((c) => c.region)));
+export const craftMaterialGroups: MaterialGroup[] = Array.from(
+  new Set(crafts.flatMap((c) => c.materialGroups))
+).sort((a, b) => a.localeCompare(b));
+
+export const learningTimeOptions: { value: LearningTimeRange; label: string }[] = [
+  { value: 'All', label: 'Any Time' },
+  { value: 'quick', label: 'Quick Intro (≤ 20 min)' },
+  { value: 'medium', label: 'Short Study (25–30 min)' },
+  { value: 'deep', label: 'Deep Dive (35+ min)' },
+];
 
 export const craftsBySlug = Object.fromEntries(crafts.map((c) => [c.slug, c]));
 export const craftsById = Object.fromEntries(crafts.map((c) => [c.id, c]));
@@ -1244,16 +1289,27 @@ export function getCraftMatchReasons(craft: Craft, rawQuery: string): string[] {
   return reasons;
 }
 
+export function matchesLearningTime(minutes: number, range: LearningTimeRange): boolean {
+  if (range === 'All') return true;
+  if (range === 'quick') return minutes <= 20;
+  if (range === 'medium') return minutes >= 25 && minutes <= 30;
+  return minutes >= 35;
+}
+
 export function filterCrafts({
   query = '',
   category = 'All',
   region = 'All',
+  material = 'All',
+  learningTime = 'All',
   difficulty = 'All',
 }: CraftFilterOptions): Craft[] {
   const q = query.trim().toLowerCase();
   return crafts.filter((craft) => {
     if (category !== 'All' && craft.category !== category) return false;
     if (region !== 'All' && craft.region !== region) return false;
+    if (material !== 'All' && !craft.materialGroups.includes(material)) return false;
+    if (!matchesLearningTime(craft.estimatedLearningMinutes, learningTime)) return false;
     if (difficulty !== 'All' && craft.difficulty !== difficulty) return false;
     if (!q) return true;
 
@@ -1264,6 +1320,7 @@ export function filterCrafts({
       craft.region.toLowerCase().includes(q) ||
       craft.category.toLowerCase().includes(q) ||
       craft.materials.some((m) => m.toLowerCase().includes(q)) ||
+      craft.materialGroups.some((m) => m.toLowerCase().includes(q)) ||
       craft.techniques.some((t) => t.toLowerCase().includes(q))
     );
   });
