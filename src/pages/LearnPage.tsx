@@ -78,23 +78,23 @@ export function LearnPage() {
       />
 
       {/* Tabs */}
-      <div className="inline-flex rounded-xl border border-stone bg-cream p-1">
+      <div className="craft-tab-bar" role="tablist" aria-label="Learning hub sections">
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'lessons'}
           onClick={() => setActiveTab('lessons')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
-            activeTab === 'lessons' ? 'bg-sand text-ink' : 'text-sepia hover:text-ink'
-          }`}
+          className={`craft-tab ${activeTab === 'lessons' ? 'craft-tab-active' : ''}`}
         >
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           Starter Lessons
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={activeTab === 'glossary'}
           onClick={() => setActiveTab('glossary')}
-          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors cursor-pointer ${
-            activeTab === 'glossary' ? 'bg-sand text-ink' : 'text-sepia hover:text-ink'
-          }`}
+          className={`craft-tab ${activeTab === 'glossary' ? 'craft-tab-active' : ''}`}
         >
           <HelpCircle className="h-4 w-4" aria-hidden="true" />
           A–Z Glossary ({glossaryEntries.length})

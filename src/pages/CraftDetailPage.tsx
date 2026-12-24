@@ -260,7 +260,7 @@ export function CraftDetailPage() {
 
         <div className="mt-5 grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <label htmlFor="craft-note" className="mb-1.5 block text-xs font-medium text-sepia">
+            <label htmlFor="craft-note" className="craft-label">
               Personal reflection
             </label>
             <textarea
@@ -269,7 +269,7 @@ export function CraftDetailPage() {
               value={notes[craft.id] ?? ''}
               onChange={(e) => setCraftNote(craft.id, e.target.value)}
               placeholder={`Write what caught your eye about ${craft.name}...`}
-              className="w-full rounded-xl border border-stone bg-cream px-3.5 py-2.5 text-sm text-ink placeholder:text-sepia/60 focus:border-terracotta/60 focus:outline-none"
+              className="craft-textarea"
             />
           </div>
           <div className="lg:col-span-5">

@@ -1,20 +1,53 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   CRAFTORA VISUAL DESIGN SYSTEM
+   Warm, heritage-inspired, contemporary & inviting (not museum-stiff)
+   ========================================================================== */
+
 @theme {
+  /* Typography */
   --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  --color-parchment: #FAF6F0;
-  --color-cream: #FFFDF9;
-  --color-sand: #F2EBE1;
-  --color-stone: #E5DACB;
-  --color-ink: #241F1A;
-  --color-sepia: #655B4F;
-  --color-terracotta: #B45339;
-  --color-terracotta-dark: #91402B;
-  --color-indigo: #2B3E5E;
-  --color-sage: #46664A;
-  --color-ochre: #B68334;
+  /* Earthy Surface Scale (Generous, sunlit linen & clay warmth) */
+  --color-parchment: #FAF5EE;       /* Main canvas */
+  --color-cream: #FFFDF9;           /* Elevated cards & inputs */
+  --color-sand: #F3ECE1;            /* Soft section & pill surface */
+  --color-clay: #EBDCCB;            /* Subtle accent tint */
+  --color-stone: #E4D8C8;           /* Default hairline border */
+  --color-stone-strong: #D0BFA9;    /* Hover / active border */
+
+  /* Accessible Warm Ink Scale (WCAG AA+ contrast on light surfaces) */
+  --color-ink: #211B16;             /* Espresso primary text (~15:1) */
+  --color-sepia: #574D43;           /* Walnut secondary text (~7.3:1) */
+  --color-taupe: #6E6256;           /* Muted helper & metadata (~5.5:1) */
+
+  /* Heritage Accent Palette */
+  --color-terracotta: #C15435;      /* Primary action / brand spark */
+  --color-terracotta-dark: #9B3F25; /* Hover & high-contrast text */
+  --color-terracotta-soft: #F7E8E1; /* Warm wash */
+
+  --color-indigo: #2C4468;          /* Secondary learning & craft depth */
+  --color-indigo-dark: #1F324F;
+  --color-indigo-soft: #E8EEF5;
+
+  --color-sage: #3E6146;            /* Progress, completion & beginner cues */
+  --color-sage-soft: #E7F0E8;
+
+  --color-ochre: #B97E26;           /* Highlights, warmth & intermediate cues */
+  --color-ochre-dark: #875813;
+  --color-ochre-soft: #F8F0E0;
+
+  /* Radii Tokens */
+  --radius-control: 0.875rem;       /* 14px — buttons & inputs */
+  --radius-card: 1.25rem;           /* 20px — standard cards */
+  --radius-panel: 1.75rem;          /* 28px — hero & feature panels */
+
+  /* Warm Elevation Shadows */
+  --shadow-warm-xs: 0 1px 2px rgba(33, 27, 22, 0.04), 0 1px 1px rgba(193, 84, 53, 0.03);
+  --shadow-warm-sm: 0 6px 18px -6px rgba(33, 27, 22, 0.09), 0 2px 6px -2px rgba(193, 84, 53, 0.04);
+  --shadow-warm-md: 0 16px 36px -14px rgba(33, 27, 22, 0.14), 0 6px 14px -6px rgba(193, 84, 53, 0.06);
 }
 
 @layer base {
@@ -23,11 +56,22 @@
     font-family: var(--font-sans);
     background-color: var(--color-parchment);
     color: var(--color-ink);
+    font-size: 16px;
   }
 
-  h1, h2, h3, .font-display {
+  body {
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, .font-display {
     font-family: var(--font-serif);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background-color: rgba(193, 84, 53, 0.18);
+    color: var(--color-ink);
   }
 
   :focus-visible {
@@ -36,7 +80,176 @@
   }
 }
 
+/* Soft tactile dot grain evocative of handmade cotton paper */
 .paper-grain {
-  background-image: radial-gradient(rgba(36, 31, 26, 0.035) 1px, transparent 0);
-  background-size: 20px 20px;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(193, 84, 53, 0.055), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(185, 126, 38, 0.05), transparent 34%),
+    radial-gradient(rgba(33, 27, 22, 0.028) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+@layer components {
+  /* ------------------------------------------------------------------------
+     HEADINGS & TYPOGRAPHY
+     ------------------------------------------------------------------------ */
+  .craft-eyebrow {
+    @apply inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-terracotta-dark;
+  }
+
+  .craft-h1 {
+    @apply font-serif text-3xl font-medium leading-[1.12] tracking-tight text-ink sm:text-5xl;
+  }
+
+  .craft-h2 {
+    @apply font-serif text-2xl font-medium leading-[1.2] tracking-tight text-ink sm:text-3xl;
+  }
+
+  .craft-h3 {
+    @apply font-serif text-xl font-medium leading-[1.28] text-ink;
+  }
+
+  .craft-lead {
+    @apply text-base leading-relaxed text-sepia sm:text-lg;
+  }
+
+  .craft-body {
+    @apply text-sm leading-relaxed text-sepia;
+  }
+
+  /* ------------------------------------------------------------------------
+     BUTTONS
+     ------------------------------------------------------------------------ */
+  .craft-btn {
+    @apply inline-flex items-center justify-center font-semibold tracking-[-0.005em] transition-all duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    border-radius: var(--radius-control);
+  }
+
+  .craft-btn-sm {
+    @apply gap-1.5 px-3.5 py-2 text-xs;
+  }
+
+  .craft-btn-md {
+    @apply gap-2 px-5 py-2.5 text-sm;
+  }
+
+  .craft-btn-lg {
+    @apply gap-2.5 px-6 py-3.5 text-sm sm:text-base;
+  }
+
+  .craft-btn-primary {
+    @apply border border-transparent bg-terracotta text-cream hover:bg-terracotta-dark active:scale-[0.99];
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-btn-secondary {
+    @apply border border-transparent bg-indigo text-cream hover:bg-indigo-dark active:scale-[0.99];
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-btn-soft {
+    @apply border border-terracotta/20 bg-terracotta-soft text-terracotta-dark hover:border-terracotta/40 hover:bg-clay;
+  }
+
+  .craft-btn-outline {
+    @apply border border-stone-strong bg-cream text-ink hover:border-terracotta/60 hover:bg-sand/70;
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-btn-ghost {
+    @apply border border-transparent bg-transparent text-sepia hover:bg-sand/80 hover:text-ink;
+  }
+
+  /* ------------------------------------------------------------------------
+     CARDS & PANELS
+     ------------------------------------------------------------------------ */
+  .craft-card {
+    @apply border border-stone bg-cream;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-card-interactive {
+    @apply border border-stone bg-cream transition-all duration-200 hover:-translate-y-1 hover:border-terracotta/40;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-card-interactive:hover {
+    box-shadow: var(--shadow-warm-md);
+  }
+
+  .craft-card-soft {
+    @apply border border-stone/70 bg-sand/70;
+    border-radius: var(--radius-card);
+  }
+
+  .craft-card-featured {
+    @apply overflow-hidden border border-stone bg-cream;
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-warm-sm);
+  }
+
+  /* ------------------------------------------------------------------------
+     FORMS & INPUTS
+     ------------------------------------------------------------------------ */
+  .craft-label {
+    @apply mb-1.5 block text-xs font-semibold tracking-wide text-ink;
+  }
+
+  .craft-input,
+  .craft-select,
+  .craft-textarea {
+    @apply w-full border border-stone-strong bg-cream px-4 py-2.5 text-sm text-ink placeholder:text-taupe/75 transition-colors duration-150 focus:border-terracotta focus:outline-none focus:ring-3 focus:ring-terracotta/15 disabled:cursor-not-allowed disabled:bg-sand disabled:opacity-65;
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-input-error {
+    @apply border-terracotta-dark focus:border-terracotta-dark focus:ring-terracotta/20;
+  }
+
+  .craft-helper {
+    @apply mt-1.5 text-xs text-taupe;
+  }
+
+  .craft-field-error {
+    @apply mt-1.5 text-xs font-medium text-terracotta-dark;
+  }
+
+  /* ------------------------------------------------------------------------
+     NAVIGATION, TABS & CHIPS
+     ------------------------------------------------------------------------ */
+  .craft-nav-pill {
+    @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-sepia transition-colors duration-150 hover:bg-sand hover:text-ink;
+  }
+
+  .craft-nav-pill-active {
+    @apply bg-terracotta-soft text-terracotta-dark shadow-xs;
+  }
+
+  .craft-tab-bar {
+    @apply inline-flex items-center gap-1 rounded-full border border-stone bg-cream p-1;
+    box-shadow: var(--shadow-warm-xs);
+  }
+
+  .craft-tab {
+    @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-sepia transition-colors cursor-pointer hover:text-ink;
+  }
+
+  .craft-tab-active {
+    @apply bg-sand text-ink;
+  }
+
+  .craft-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-stone-strong/80 bg-cream px-4 py-1.5 text-xs font-medium text-sepia transition-all duration-150 cursor-pointer hover:border-terracotta/50 hover:bg-terracotta-soft/50 hover:text-ink;
+  }
+
+  .craft-chip-active {
+    @apply border-terracotta bg-terracotta text-cream hover:bg-terracotta-dark hover:text-cream;
+  }
+
+  .craft-chip-indigo-active {
+    @apply border-indigo bg-indigo text-cream hover:bg-indigo-dark hover:text-cream;
+  }
 }

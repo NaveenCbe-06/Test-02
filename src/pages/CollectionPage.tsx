@@ -73,11 +73,7 @@ export function CollectionPage() {
           <button
             type="button"
             onClick={() => setActiveShelfId('all')}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              activeShelfId === 'all'
-                ? 'border-terracotta bg-terracotta text-cream'
-                : 'border-stone bg-parchment text-sepia hover:border-terracotta/40 hover:text-ink'
-            }`}
+            className={`craft-chip ${activeShelfId === 'all' ? 'craft-chip-active' : ''}`}
           >
             All Saved ({savedCraftIds.length})
           </button>
@@ -121,7 +117,7 @@ export function CollectionPage() {
             onChange={(e) => setNewShelfName(e.target.value)}
             placeholder="New shelf name..."
             aria-label="New shelf name"
-            className="w-full rounded-xl border border-stone bg-parchment px-3 py-1.5 text-xs text-ink placeholder:text-sepia/60 focus:border-terracotta/60 focus:outline-none sm:w-44"
+            className="craft-input py-2 text-xs sm:w-44"
           />
           <Button type="submit" size="sm" variant="outline">
             <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />

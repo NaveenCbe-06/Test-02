@@ -37,17 +37,13 @@ export function Navbar() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-sand text-ink'
-                      : 'text-sepia hover:bg-sand/60 hover:text-ink'
-                  }`
+                  `craft-nav-pill ${isActive ? 'craft-nav-pill-active' : ''}`
                 }
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 <span>{label}</span>
                 {label === 'Collection' && savedCraftIds.length > 0 && (
-                  <span className="rounded-full bg-terracotta/12 px-1.5 py-0.5 text-[11px] font-semibold text-terracotta-dark">
+                  <span className="rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold text-terracotta-dark shadow-xs">
                     {savedCraftIds.length}
                   </span>
                 )}

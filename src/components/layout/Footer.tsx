@@ -24,6 +24,7 @@ export function Footer() {
             <Link to="/explore" className="hover:text-terracotta-dark">Explore Crafts</Link>
             <Link to="/learn" className="hover:text-terracotta-dark">Learning Hub</Link>
             <Link to="/collection" className="hover:text-terracotta-dark">My Collection</Link>
+            <Link to="/design-system" className="hover:text-terracotta-dark">Design System</Link>
           </div>
         </div>
         <p className="mt-6 border-t border-stone/70 pt-5 text-xs text-sepia/80">

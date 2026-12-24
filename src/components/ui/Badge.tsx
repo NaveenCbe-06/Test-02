@@ -9,17 +9,17 @@ interface BadgeProps {
 }
 
 const toneClasses: Record<BadgeTone, string> = {
-  neutral: 'bg-sand text-sepia border-stone',
-  terracotta: 'bg-terracotta/10 text-terracotta-dark border-terracotta/25',
-  indigo: 'bg-indigo/10 text-indigo border-indigo/25',
-  sage: 'bg-sage/10 text-sage border-sage/25',
-  ochre: 'bg-ochre/12 text-[#865E20] border-ochre/30',
+  neutral: 'bg-sand text-sepia border-stone-strong/60',
+  terracotta: 'bg-terracotta-soft text-terracotta-dark border-terracotta/25',
+  indigo: 'bg-indigo-soft text-indigo border-indigo/20',
+  sage: 'bg-sage-soft text-sage border-sage/25',
+  ochre: 'bg-ochre-soft text-ochre-dark border-ochre/30',
 };
 
 export function Badge({ tone = 'neutral', children, className = '' }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium tracking-wide ${toneClasses[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-3 py-0.5 text-xs font-semibold tracking-wide ${toneClasses[tone]} ${className}`}
     >
       {children}
     </span>

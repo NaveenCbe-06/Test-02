@@ -17,35 +17,29 @@ export function HomePage() {
   return (
     <div className="space-y-16">
       {/* Welcome Hero */}
-      <section className="overflow-hidden rounded-3xl border border-stone bg-cream shadow-xs">
+      <section className="craft-card-featured">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="p-7 sm:p-10 lg:col-span-7">
+          <div className="p-7 sm:p-11 lg:col-span-7">
             <Badge tone="terracotta" className="mb-4">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
               Welcome to Craftora
             </Badge>
-            <h1 className="font-serif text-3xl font-medium leading-[1.15] text-ink sm:text-5xl">
+            <h1 className="craft-h1">
               Discover the quiet beauty of traditional crafts.
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-sepia sm:text-base">
+            <p className="craft-lead mt-4 max-w-xl">
               Explore curated heritage crafts from around the world through plain-language stories,
               illustrative motifs, step-by-step beginner guides, and a personal collection saved
               right in your browser.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                to="/explore"
-                className="inline-flex items-center gap-2 rounded-xl bg-terracotta px-5 py-3 text-sm font-medium text-cream shadow-sm transition-colors hover:bg-terracotta-dark"
-              >
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/explore" className="craft-btn craft-btn-primary craft-btn-lg">
                 <Compass className="h-4 w-4" aria-hidden="true" />
                 Explore Crafts
               </Link>
-              <Link
-                to="/learn"
-                className="inline-flex items-center gap-2 rounded-xl border border-stone bg-parchment px-5 py-3 text-sm font-medium text-ink transition-colors hover:border-terracotta/50 hover:bg-sand"
-              >
-                <BookOpen className="h-4 w-4 text-terracotta" aria-hidden="true" />
+              <Link to="/learn" className="craft-btn craft-btn-soft craft-btn-lg">
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
                 Start Learning
               </Link>
             </div>

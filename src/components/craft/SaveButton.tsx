@@ -27,10 +27,8 @@ export function SaveButton({
           toggleSaveCraft(craftId);
         }}
         aria-pressed={saved}
-        className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-          saved
-            ? 'border-terracotta bg-terracotta text-cream hover:bg-terracotta-dark'
-            : 'border-stone bg-cream text-ink hover:border-terracotta/50 hover:bg-sand/70'
+        className={`craft-btn craft-btn-md ${
+          saved ? 'craft-btn-primary' : 'craft-btn-outline'
         } ${className}`}
       >
         <Bookmark className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} aria-hidden="true" />

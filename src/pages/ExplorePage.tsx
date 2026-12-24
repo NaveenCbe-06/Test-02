@@ -68,7 +68,7 @@ export function ExplorePage() {
       />
 
       {/* Search & Filters */}
-      <div className="space-y-4 rounded-2xl border border-stone bg-cream p-5 shadow-xs">
+      <div className="craft-card space-y-4 p-5 sm:p-6">
         <div className="grid gap-3 md:grid-cols-12">
           <div className="md:col-span-6">
             <SearchInput
@@ -83,7 +83,7 @@ export function ExplorePage() {
               value={region}
               onChange={(e) => setRegion(e.target.value as CraftRegion | 'All')}
               aria-label="Filter by region"
-              className="w-full rounded-xl border border-stone bg-parchment px-3.5 py-2.5 text-sm text-ink focus:border-terracotta/60 focus:outline-none"
+              className="craft-select"
             >
               <option value="All">All Regions</option>
               {craftRegions.map((r) => (
@@ -96,7 +96,7 @@ export function ExplorePage() {
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as DifficultyLevel | 'All')}
               aria-label="Filter by difficulty"
-              className="w-full rounded-xl border border-stone bg-parchment px-3.5 py-2.5 text-sm text-ink focus:border-terracotta/60 focus:outline-none"
+              className="craft-select"
             >
               <option value="All">All Levels</option>
               {difficulties.map((d) => (
@@ -110,11 +110,7 @@ export function ExplorePage() {
           <button
             type="button"
             onClick={() => handleCategoryChange('All')}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-              category === 'All'
-                ? 'border-terracotta bg-terracotta text-cream'
-                : 'border-stone bg-parchment text-sepia hover:border-terracotta/40 hover:text-ink'
-            }`}
+            className={`craft-chip ${category === 'All' ? 'craft-chip-active' : ''}`}
           >
             All Categories
           </button>
@@ -123,11 +119,7 @@ export function ExplorePage() {
               key={cat}
               type="button"
               onClick={() => handleCategoryChange(cat)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                category === cat
-                  ? 'border-terracotta bg-terracotta text-cream'
-                  : 'border-stone bg-parchment text-sepia hover:border-terracotta/40 hover:text-ink'
-              }`}
+              className={`craft-chip ${category === cat ? 'craft-chip-active' : ''}`}
             >
               {cat}
             </button>
