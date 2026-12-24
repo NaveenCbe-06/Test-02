@@ -1,0 +1,24 @@
+# Dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Logs & temp
+*.log
+npm-debug.log*
+.npm-cache/
+
+# Environment
+.env
+.env.*
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Nested separate repository (do not commit into Test-02)
+Common-Template/

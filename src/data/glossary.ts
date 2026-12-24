@@ -1,0 +1,125 @@
+import type { GlossaryEntry } from '../types/craft';
+
+export const glossaryEntries: GlossaryEntry[] = [
+  {
+    id: 'mordant',
+    term: 'Mordant',
+    pronunciation: 'MOR-dunt',
+    definition: 'A natural mineral or plant substance used to help dye bond permanently to cloth fibers.',
+    category: 'Textiles',
+    relatedCraftSlugs: ['jaipur-block-printing'],
+  },
+  {
+    id: 'registration',
+    term: 'Registration',
+    definition: 'Lining up carved blocks or plates precisely so repeated colors and patterns meet seamlessly.',
+    category: 'Printmaking',
+    relatedCraftSlugs: ['jaipur-block-printing', 'european-woodcut'],
+  },
+  {
+    id: 'urushi',
+    term: 'Urushi',
+    pronunciation: 'oo-ROO-shee',
+    definition: 'Traditional Japanese natural lacquer harvested from tree sap, prized for its strength and sheen.',
+    category: 'Ceramics',
+    relatedCraftSlugs: ['kintsugi'],
+  },
+  {
+    id: 'maki-e',
+    term: 'Maki-e',
+    pronunciation: 'mah-kee-EH',
+    definition: 'A decorative technique that dusts fine metallic powder onto wet lacquer while it cures.',
+    category: 'Ceramics',
+    relatedCraftSlugs: ['kintsugi'],
+  },
+  {
+    id: 'warp-weft',
+    term: 'Warp & Weft',
+    definition: 'Warp threads run lengthwise under tension; weft threads weave horizontally over and under them.',
+    category: 'Weaving',
+    relatedCraftSlugs: ['backstrap-weaving'],
+  },
+  {
+    id: 'shed-stick',
+    term: 'Shed Stick',
+    definition: 'A flat wooden rod that separates alternating warp threads to create an opening for the weft.',
+    category: 'Weaving',
+    relatedCraftSlugs: ['backstrap-weaving'],
+  },
+  {
+    id: 'tessellation',
+    term: 'Tessellation',
+    definition: 'A geometric tiling pattern where shapes fit together edge-to-edge with no gaps or overlaps.',
+    category: 'Tile & Stone',
+    relatedCraftSlugs: ['zellige-mosaic'],
+  },
+  {
+    id: 'menqach',
+    term: 'Menqach',
+    pronunciation: 'men-KAHSH',
+    definition: 'A short, heavy iron hammer used in Fez to chip glazed terracotta tiles into crisp geometric shapes.',
+    category: 'Tile & Stone',
+    relatedCraftSlugs: ['zellige-mosaic'],
+  },
+  {
+    id: 'running-stitch',
+    term: 'Running Stitch',
+    definition: 'A simple, rhythmic hand-sewing stitch moving the needle in and out along a drawn line.',
+    category: 'Needlework',
+    relatedCraftSlugs: ['sashiko-stitching'],
+  },
+  {
+    id: 'boro',
+    term: 'Boro',
+    pronunciation: 'BOH-roh',
+    definition: 'Layered, repeatedly mended indigo textiles repaired over generations to extend garment life.',
+    category: 'Needlework',
+    relatedCraftSlugs: ['sashiko-stitching'],
+  },
+  {
+    id: 'reduction-firing',
+    term: 'Reduction Firing',
+    definition: 'Limiting oxygen around red-hot pottery (often with sawdust or leaves) to create smoky metallic finishes.',
+    category: 'Ceramics',
+    relatedCraftSlugs: ['raku-pottery'],
+  },
+  {
+    id: 'thermal-shock',
+    term: 'Thermal Shock',
+    definition: 'Rapid heating or cooling stress on clay; Raku clay uses coarse grit so vessels resist cracking.',
+    category: 'Ceramics',
+    relatedCraftSlugs: ['raku-pottery'],
+  },
+  {
+    id: 'relief-print',
+    term: 'Relief Print',
+    definition: 'A print method where recessed carved areas stay blank and raised inked surfaces transfer the image.',
+    category: 'Paper & Print',
+    relatedCraftSlugs: ['european-woodcut', 'jaipur-block-printing'],
+  },
+  {
+    id: 'buren',
+    term: 'Gouge',
+    definition: 'A curved woodcarving chisel used to scoop out negative space around raised drawing lines.',
+    category: 'Paper & Print',
+    relatedCraftSlugs: ['european-woodcut'],
+  },
+  {
+    id: 'coil',
+    term: 'Coil',
+    definition: 'A continuous bundle of dried grasses or fibers wrapped and stitched in rising spirals to form a basket.',
+    category: 'Basketry',
+    relatedCraftSlugs: ['coil-basketry'],
+  },
+  {
+    id: 'sweetgrass',
+    term: 'Sweetgrass',
+    definition: 'A fragrant coastal marsh grass prized in basketry for its flexibility, golden sheen, and warm scent.',
+    category: 'Basketry',
+    relatedCraftSlugs: ['coil-basketry'],
+  },
+];
+
+export const glossaryById = Object.fromEntries(
+  glossaryEntries.map((entry) => [entry.id, entry])
+);
