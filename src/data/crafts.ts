@@ -589,7 +589,7 @@ export const crafts: Craft[] = [
         variant: 3,
       },
     ],
-    glossaryIds: ['mordant'],
+    glossaryIds: ['mordant', 'canting'],
     lessonId: 'lesson-block-printing',
     learningLinks: [
       {
@@ -1069,7 +1069,7 @@ export const crafts: Craft[] = [
         variant: 3,
       },
     ],
-    glossaryIds: ['tessellation'],
+    glossaryIds: ['tessellation', 'fritware'],
     lessonId: 'lesson-zellige',
     learningLinks: [
       {
