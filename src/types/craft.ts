@@ -214,6 +214,7 @@ export interface CollectionShelf {
   id: string;
   name: string;
   craftIds: string[];
+  lessonIds: string[];
 }
 
 export interface CollectionState {

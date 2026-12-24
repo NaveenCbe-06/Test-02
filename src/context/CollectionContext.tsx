@@ -14,8 +14,8 @@ const DEFAULT_STATE: CollectionState = {
   savedCraftIds: [],
   savedLessonIds: [],
   shelves: [
-    { id: 'shelf-want-to-try', name: 'Want to Try', craftIds: [] },
-    { id: 'shelf-inspiration', name: 'Weekend Inspiration', craftIds: [] },
+    { id: 'shelf-want-to-try', name: 'Want to Try', craftIds: [], lessonIds: [] },
+    { id: 'shelf-inspiration', name: 'Weekend Inspiration', craftIds: [], lessonIds: [] },
   ],
   notes: {},
   completedLessonIds: [],
@@ -27,13 +27,19 @@ function loadInitialState(): CollectionState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<CollectionState>;
+    const normalizedShelves =
+      Array.isArray(parsed.shelves) && parsed.shelves.length > 0
+        ? parsed.shelves.map((shelf) => ({
+            id: shelf.id,
+            name: shelf.name,
+            craftIds: Array.isArray(shelf.craftIds) ? shelf.craftIds : [],
+            lessonIds: Array.isArray(shelf.lessonIds) ? shelf.lessonIds : [],
+          }))
+        : DEFAULT_STATE.shelves;
     return {
       savedCraftIds: Array.isArray(parsed.savedCraftIds) ? parsed.savedCraftIds : [],
       savedLessonIds: Array.isArray(parsed.savedLessonIds) ? parsed.savedLessonIds : [],
-      shelves:
-        Array.isArray(parsed.shelves) && parsed.shelves.length > 0
-          ? parsed.shelves
-          : DEFAULT_STATE.shelves,
+      shelves: normalizedShelves,
       notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
       completedLessonIds: Array.isArray(parsed.completedLessonIds)
         ? parsed.completedLessonIds
@@ -65,6 +71,7 @@ interface CollectionContextValue {
   createShelf: (name: string) => void;
   deleteShelf: (shelfId: string) => void;
   toggleCraftInShelf: (shelfId: string, craftId: string) => void;
+  toggleLessonInShelf: (shelfId: string, lessonId: string) => void;
   markLessonComplete: (lessonId: string) => void;
   isLessonComplete: (lessonId: string) => boolean;
 }
@@ -120,6 +127,16 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
         }));
       },
       isLessonSaved: (lessonId) => state.savedLessonIds.includes(lessonId),
+      removeSavedLesson: (lessonId) => {
+        setState((prev) => ({
+          ...prev,
+          savedLessonIds: prev.savedLessonIds.filter((id) => id !== lessonId),
+          shelves: prev.shelves.map((shelf) => ({
+            ...shelf,
+            lessonIds: shelf.lessonIds.filter((id) => id !== lessonId),
+          })),
+        }));
+      },
       toggleSaveLesson: (lessonId) => {
         setState((prev) => {
           const exists = prev.savedLessonIds.includes(lessonId);
@@ -128,21 +145,21 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
             savedLessonIds: exists
               ? prev.savedLessonIds.filter((id) => id !== lessonId)
               : [lessonId, ...prev.savedLessonIds],
+            shelves: exists
+              ? prev.shelves.map((shelf) => ({
+                  ...shelf,
+                  lessonIds: shelf.lessonIds.filter((id) => id !== lessonId),
+                }))
+              : prev.shelves,
           };
         });
-      },
-      removeSavedLesson: (lessonId) => {
-        setState((prev) => ({
-          ...prev,
-          savedLessonIds: prev.savedLessonIds.filter((id) => id !== lessonId),
-        }));
       },
       clearAllSaved: () => {
         setState((prev) => ({
           ...prev,
           savedCraftIds: [],
           savedLessonIds: [],
-          shelves: prev.shelves.map((shelf) => ({ ...shelf, craftIds: [] })),
+          shelves: prev.shelves.map((shelf) => ({ ...shelf, craftIds: [], lessonIds: [] })),
         }));
       },
       markCraftExplored: (craftId) => {
@@ -167,6 +184,7 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
           id: `shelf-${Date.now()}`,
           name: trimmed,
           craftIds: [],
+          lessonIds: [],
         };
         setState((prev) => ({
           ...prev,
@@ -195,6 +213,27 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
                 craftIds: inShelf
                   ? shelf.craftIds.filter((id) => id !== craftId)
                   : [...shelf.craftIds, craftId],
+              };
+            }),
+          };
+        });
+      },
+      toggleLessonInShelf: (shelfId, lessonId) => {
+        setState((prev) => {
+          const ensureSaved = prev.savedLessonIds.includes(lessonId)
+            ? prev.savedLessonIds
+            : [lessonId, ...prev.savedLessonIds];
+          return {
+            ...prev,
+            savedLessonIds: ensureSaved,
+            shelves: prev.shelves.map((shelf) => {
+              if (shelf.id !== shelfId) return shelf;
+              const inShelf = shelf.lessonIds.includes(lessonId);
+              return {
+                ...shelf,
+                lessonIds: inShelf
+                  ? shelf.lessonIds.filter((id) => id !== lessonId)
+                  : [...shelf.lessonIds, lessonId],
               };
             }),
           };

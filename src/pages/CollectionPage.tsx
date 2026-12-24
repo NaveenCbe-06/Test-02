@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Bookmark,
   BookOpen,
+  Check,
   CheckCircle2,
   Clock,
   Compass,
@@ -44,6 +45,8 @@ export function CollectionPage() {
     exploredCraftIds,
     createShelf,
     deleteShelf,
+    toggleCraftInShelf,
+    toggleLessonInShelf,
     removeSavedCraft,
     removeSavedLesson,
     clearAllSaved,
@@ -53,23 +56,26 @@ export function CollectionPage() {
   const [tab, setTab] = useState<CollectionTab>('all');
   const [activeShelfId, setActiveShelfId] = useState<string>('all');
   const [newShelfName, setNewShelfName] = useState('');
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
 
   const handleCreateShelf = (e: FormEvent) => {
     e.preventDefault();
-    if (!newShelfName.trim()) return;
-    createShelf(newShelfName);
+    const trimmed = newShelfName.trim();
+    if (!trimmed) return;
+    createShelf(trimmed);
     setNewShelfName('');
   };
 
   const activeShelf = shelves.find((s) => s.id === activeShelfId);
-  const displayedCraftIds =
+
+  const scopedCraftIds =
     activeShelfId === 'all' || !activeShelf ? savedCraftIds : activeShelf.craftIds;
-  const displayedCrafts = displayedCraftIds
-    .map((id) => craftsById[id])
-    .filter(Boolean);
-  const savedLessons = savedLessonIds
-    .map((id) => lessonsById[id])
-    .filter(Boolean);
+  const scopedLessonIds =
+    activeShelfId === 'all' || !activeShelf ? savedLessonIds : activeShelf.lessonIds;
+
+  const displayedCrafts = scopedCraftIds.map((id) => craftsById[id]).filter(Boolean);
+  const displayedLessons = scopedLessonIds.map((id) => lessonsById[id]).filter(Boolean);
+  const scopedTotal = displayedCrafts.length + displayedLessons.length;
 
   const showCrafts = tab === 'all' || tab === 'crafts';
   const showLearning = tab === 'all' || tab === 'learning';
@@ -78,50 +84,152 @@ export function CollectionPage() {
     <div className="space-y-8">
       <SectionHeader
         eyebrow="My Collection"
-        title="Saved crafts & learning materials"
-        description="Everything you bookmark, organize into shelves, and note down is saved privately in your browser—no account required."
+        title="Saved crafts & learning lists"
+        description="View everything you bookmarked, remove items anytime, and group crafts and guides into simple lists saved privately in your browser."
         action={
           totalSavedCount > 0 ? (
-            <Button variant="ghost" size="sm" onClick={clearAllSaved}>
-              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear all saved
-            </Button>
+            confirmClearAll ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    clearAllSaved();
+                    setConfirmClearAll(false);
+                    setActiveShelfId('all');
+                  }}
+                >
+                  Yes, clear all
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setConfirmClearAll(false)}>
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <Button variant="ghost" size="sm" onClick={() => setConfirmClearAll(true)}>
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Clear all saved
+              </Button>
+            )
           ) : undefined
         }
       />
 
-      {/* Progress & Collection Summary */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="craft-card p-5">
+      {/* Quick Progress Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="craft-card p-4 sm:p-5">
           <p className="text-xs font-medium text-taupe">Saved Crafts</p>
-          <p className="mt-1 font-serif text-3xl font-medium text-ink">{savedCraftIds.length}</p>
+          <p className="mt-1 font-serif text-2xl font-medium text-ink sm:text-3xl">
+            {savedCraftIds.length}
+          </p>
         </div>
-        <div className="craft-card p-5">
+        <div className="craft-card p-4 sm:p-5">
           <p className="text-xs font-medium text-taupe">Saved Learning</p>
-          <p className="mt-1 font-serif text-3xl font-medium text-ink">{savedLessonIds.length}</p>
+          <p className="mt-1 font-serif text-2xl font-medium text-ink sm:text-3xl">
+            {savedLessonIds.length}
+          </p>
         </div>
-        <div className="craft-card p-5">
+        <div className="craft-card p-4 sm:p-5">
           <p className="text-xs font-medium text-taupe">Crafts Explored</p>
-          <p className="mt-1 font-serif text-3xl font-medium text-ink">{exploredCraftIds.length}</p>
+          <p className="mt-1 font-serif text-2xl font-medium text-ink sm:text-3xl">
+            {exploredCraftIds.length}
+          </p>
         </div>
-        <div className="craft-card p-5">
+        <div className="craft-card p-4 sm:p-5">
           <p className="flex items-center gap-1.5 text-xs font-medium text-taupe">
             <CheckCircle2 className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
             Lessons Done
           </p>
-          <p className="mt-1 font-serif text-3xl font-medium text-ink">
+          <p className="mt-1 font-serif text-2xl font-medium text-ink sm:text-3xl">
             {completedLessonIds.length}
-            <span className="ml-1 text-base font-normal text-taupe">/ {lessons.length}</span>
+            <span className="ml-1 text-sm font-normal text-taupe sm:text-base">
+              / {lessons.length}
+            </span>
           </p>
         </div>
       </div>
+
+      {/* Simple Lists / Collections Manager (Mobile-Friendly) */}
+      <section className="craft-card space-y-4 p-4 sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="font-serif text-lg font-medium text-ink">Your lists</h2>
+            <p className="text-xs text-taupe">
+              Pick a list to view its items, or create a new list to organize crafts and guides.
+            </p>
+          </div>
+
+          <form onSubmit={handleCreateShelf} className="flex w-full gap-2 lg:w-auto">
+            <input
+              type="text"
+              value={newShelfName}
+              onChange={(e) => setNewShelfName(e.target.value)}
+              placeholder="New list name..."
+              aria-label="New list name"
+              className="craft-input min-h-[44px] flex-1 text-base sm:text-sm lg:w-52"
+            />
+            <Button type="submit" variant="outline" className="min-h-[44px] shrink-0 px-4">
+              <FolderPlus className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Create List</span>
+              <span className="sm:hidden">Add</span>
+            </Button>
+          </form>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-stone/60 pt-4">
+          <button
+            type="button"
+            onClick={() => setActiveShelfId('all')}
+            className={`craft-chip min-h-[38px] ${
+              activeShelfId === 'all' ? 'craft-chip-active' : ''
+            }`}
+          >
+            All Saved ({totalSavedCount})
+          </button>
+
+          {shelves.map((shelf) => {
+            const count = shelf.craftIds.length + shelf.lessonIds.length;
+            const isSelected = activeShelfId === shelf.id;
+            return (
+              <div key={shelf.id} className="inline-flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setActiveShelfId(shelf.id)}
+                  className={`min-h-[38px] border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    shelves.length > 1 ? 'rounded-l-full' : 'rounded-full'
+                  } ${
+                    isSelected
+                      ? 'border-indigo bg-indigo text-cream'
+                      : 'border-stone bg-parchment text-sepia hover:border-indigo/40 hover:text-ink'
+                  }`}
+                >
+                  {shelf.name} ({count})
+                </button>
+                {shelves.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isSelected) setActiveShelfId('all');
+                      deleteShelf(shelf.id);
+                    }}
+                    aria-label={`Delete list ${shelf.name}`}
+                    className="inline-flex min-h-[38px] items-center rounded-r-full border border-l-0 border-stone bg-parchment px-2.5 text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Global Empty State when nothing at all is saved */}
       {totalSavedCount === 0 ? (
         <EmptyState
           icon={<Bookmark className="h-6 w-6" />}
           title="Your collection is waiting for its first favorite"
-          description="Tap the bookmark icon on any craft card or learning guide to keep it here for easy revisiting—along with custom shelves and study notes."
+          description="Tap the bookmark icon on any craft card or learning guide to save it here, remove it anytime, and sort favorites into your lists above."
           action={
             <div className="flex flex-wrap justify-center gap-3">
               <Link to="/explore" className="craft-btn craft-btn-primary craft-btn-md">
@@ -137,116 +245,113 @@ export function CollectionPage() {
         />
       ) : (
         <>
-          {/* Section Tabs */}
-          <div className="craft-tab-bar" role="tablist" aria-label="Saved collection views">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'all'}
-              onClick={() => setTab('all')}
-              className={`craft-tab ${tab === 'all' ? 'craft-tab-active' : ''}`}
-            >
-              All Saved ({totalSavedCount})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'crafts'}
-              onClick={() => setTab('crafts')}
-              className={`craft-tab ${tab === 'crafts' ? 'craft-tab-active' : ''}`}
-            >
-              Crafts ({savedCraftIds.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'learning'}
-              onClick={() => setTab('learning')}
-              className={`craft-tab ${tab === 'learning' ? 'craft-tab-active' : ''}`}
-            >
-              Learning ({savedLessonIds.length})
-            </button>
+          {/* View Tabs (Mobile-Friendly Horizontal Wrap) */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="craft-tab-bar" role="tablist" aria-label="Filter collection view">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'all'}
+                onClick={() => setTab('all')}
+                className={`craft-tab min-h-[40px] px-3.5 text-xs sm:px-4 sm:text-sm ${
+                  tab === 'all' ? 'craft-tab-active' : ''
+                }`}
+              >
+                All ({scopedTotal})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'crafts'}
+                onClick={() => setTab('crafts')}
+                className={`craft-tab min-h-[40px] px-3.5 text-xs sm:px-4 sm:text-sm ${
+                  tab === 'crafts' ? 'craft-tab-active' : ''
+                }`}
+              >
+                Crafts ({displayedCrafts.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'learning'}
+                onClick={() => setTab('learning')}
+                className={`craft-tab min-h-[40px] px-3.5 text-xs sm:px-4 sm:text-sm ${
+                  tab === 'learning' ? 'craft-tab-active' : ''
+                }`}
+              >
+                Learning ({displayedLessons.length})
+              </button>
+            </div>
+
+            {activeShelf && (
+              <p className="text-xs font-medium text-indigo">
+                Viewing list: <span className="font-semibold">{activeShelf.name}</span>
+              </p>
+            )}
           </div>
 
-          {/* Saved Crafts Section */}
+          {/* Saved Crafts */}
           {showCrafts && (
             <section className="space-y-5">
-              <div className="flex flex-col gap-4 rounded-2xl border border-stone bg-cream p-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveShelfId('all')}
-                    className={`craft-chip ${activeShelfId === 'all' ? 'craft-chip-active' : ''}`}
-                  >
-                    All Crafts ({savedCraftIds.length})
-                  </button>
-
-                  {shelves.map((shelf) => (
-                    <div key={shelf.id} className="inline-flex items-center">
-                      <button
-                        type="button"
-                        onClick={() => setActiveShelfId(shelf.id)}
-                        className={`border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                          shelves.length > 1 ? 'rounded-l-full' : 'rounded-full'
-                        } ${
-                          activeShelfId === shelf.id
-                            ? 'border-indigo bg-indigo text-cream'
-                            : 'border-stone bg-parchment text-sepia hover:border-indigo/40 hover:text-ink'
-                        }`}
-                      >
-                        {shelf.name} ({shelf.craftIds.length})
-                      </button>
-                      {shelves.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (activeShelfId === shelf.id) setActiveShelfId('all');
-                            deleteShelf(shelf.id);
-                          }}
-                          aria-label={`Delete shelf ${shelf.name}`}
-                          className="rounded-r-full border border-l-0 border-stone bg-parchment px-2 py-1.5 text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <form onSubmit={handleCreateShelf} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newShelfName}
-                    onChange={(e) => setNewShelfName(e.target.value)}
-                    placeholder="New shelf name..."
-                    aria-label="New shelf name"
-                    className="craft-input py-2 text-xs sm:w-44"
-                  />
-                  <Button type="submit" size="sm" variant="outline">
-                    <FolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Add Shelf
-                  </Button>
-                </form>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="craft-h2">
+                  {activeShelf ? `Crafts in ${activeShelf.name}` : 'Saved crafts'}
+                </h2>
+                <Link
+                  to="/explore"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
+                >
+                  Add more
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
 
               {displayedCrafts.length > 0 ? (
                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {displayedCrafts.map((craft) => (
-                    <div key={craft.id} className="flex flex-col gap-2">
+                    <div key={craft.id} className="flex flex-col gap-2.5">
                       <CraftCard craft={craft} />
+
                       {notes[craft.id] && notes[craft.id].trim() !== '' && (
                         <p className="rounded-xl border border-stone/70 bg-sand/55 px-3.5 py-2.5 text-xs italic leading-relaxed text-sepia">
                           “{notes[craft.id]}”
                         </p>
                       )}
-                      <button
-                        type="button"
-                        onClick={() => removeSavedCraft(craft.id)}
-                        className="inline-flex w-fit items-center gap-1 self-end rounded-lg px-2 py-1 text-[11px] font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
-                      >
-                        <Trash2 className="h-3 w-3" aria-hidden="true" />
-                        Remove from collection
-                      </button>
+
+                      {/* Simple Touch-Friendly List Organization & Remove Bar */}
+                      <div className="rounded-2xl border border-stone/75 bg-cream/90 p-3 space-y-2.5">
+                        <div className="flex flex-wrap gap-1.5">
+                          {shelves.map((shelf) => {
+                            const inShelf = shelf.craftIds.includes(craft.id);
+                            return (
+                              <button
+                                key={shelf.id}
+                                type="button"
+                                onClick={() => toggleCraftInShelf(shelf.id, craft.id)}
+                                className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                  inShelf
+                                    ? 'border-indigo bg-indigo-soft text-indigo'
+                                    : 'border-stone bg-parchment text-sepia hover:border-indigo/40'
+                                }`}
+                              >
+                                {inShelf && <Check className="h-3 w-3" aria-hidden="true" />}
+                                <span>{inShelf ? shelf.name : `+ ${shelf.name}`}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex justify-end border-t border-stone/50 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => removeSavedCraft(craft.id)}
+                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Remove
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -258,37 +363,43 @@ export function CollectionPage() {
                       ? `No crafts in “${activeShelf.name}” yet`
                       : 'No crafts saved yet'
                   }
-                  description="Browse the Craft Directory to bookmark traditions you want to revisit or add to this shelf."
+                  description="Switch to All Saved to organize existing crafts into this list, or browse the Craft Directory to save new ones."
                   action={
-                    <Link to="/explore" className="craft-btn craft-btn-primary craft-btn-md">
-                      Explore Crafts
-                    </Link>
+                    <div className="flex flex-wrap justify-center gap-2.5">
+                      {activeShelf && (
+                        <Button variant="outline" onClick={() => setActiveShelfId('all')}>
+                          View All Saved
+                        </Button>
+                      )}
+                      <Link to="/explore" className="craft-btn craft-btn-primary craft-btn-md">
+                        Explore Crafts
+                      </Link>
+                    </div>
                   }
                 />
               )}
             </section>
           )}
 
-          {/* Saved Learning Materials Section */}
+          {/* Saved Learning Materials */}
           {showLearning && (
-            <section className="space-y-5 border-t border-stone/65 pt-8">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="craft-eyebrow">Saved Study Queue</p>
-                  <h2 className="craft-h2 mt-1">Learning materials</h2>
-                </div>
+            <section className={`space-y-5 ${showCrafts ? 'border-t border-stone/65 pt-8' : ''}`}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="craft-h2">
+                  {activeShelf ? `Learning in ${activeShelf.name}` : 'Saved learning materials'}
+                </h2>
                 <Link
                   to="/learn"
                   className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
                 >
-                  Browse more
+                  Add more
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
 
-              {savedLessons.length > 0 ? (
+              {displayedLessons.length > 0 ? (
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {savedLessons.map((item) => {
+                  {displayedLessons.map((item) => {
                     const meta = kindMeta[item.kind];
                     const Icon = meta.icon;
                     const done = isLessonComplete(item.id);
@@ -318,10 +429,32 @@ export function CollectionPage() {
                           </span>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-stone/60 pt-3.5">
+                        {/* Organize Learning Item into Lists */}
+                        <div className="mt-3.5 flex flex-wrap gap-1.5 border-t border-stone/50 pt-3">
+                          {shelves.map((shelf) => {
+                            const inShelf = shelf.lessonIds.includes(item.id);
+                            return (
+                              <button
+                                key={shelf.id}
+                                type="button"
+                                onClick={() => toggleLessonInShelf(shelf.id, item.id)}
+                                className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                  inShelf
+                                    ? 'border-indigo bg-indigo-soft text-indigo'
+                                    : 'border-stone bg-parchment text-sepia hover:border-indigo/40'
+                                }`}
+                              >
+                                {inShelf && <Check className="h-3 w-3" aria-hidden="true" />}
+                                <span>{inShelf ? shelf.name : `+ ${shelf.name}`}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-stone/60 pt-3">
                           <Link
                             to={`/learn/${item.id}`}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
+                            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
                           >
                             Open Guide
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -329,9 +462,9 @@ export function CollectionPage() {
                           <button
                             type="button"
                             onClick={() => removeSavedLesson(item.id)}
-                            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
                           >
-                            <Trash2 className="h-3 w-3" aria-hidden="true" />
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Remove
                           </button>
                         </div>
@@ -342,12 +475,23 @@ export function CollectionPage() {
               ) : (
                 <EmptyState
                   icon={<BookOpen className="h-6 w-6" />}
-                  title="No learning materials saved yet"
-                  description="Bookmark beginner guides, technique explainers, or hands-on activity ideas to build your personal study queue."
+                  title={
+                    activeShelf
+                      ? `No learning items in “${activeShelf.name}” yet`
+                      : 'No learning materials saved yet'
+                  }
+                  description="Switch to All Saved to assign guides to this list, or visit the Learning Hub to save new material."
                   action={
-                    <Link to="/learn" className="craft-btn craft-btn-soft craft-btn-md">
-                      Open Learning Hub
-                    </Link>
+                    <div className="flex flex-wrap justify-center gap-2.5">
+                      {activeShelf && (
+                        <Button variant="outline" onClick={() => setActiveShelfId('all')}>
+                          View All Saved
+                        </Button>
+                      )}
+                      <Link to="/learn" className="craft-btn craft-btn-soft craft-btn-md">
+                        Open Learning Hub
+                      </Link>
+                    </div>
                   }
                 />
               )}
