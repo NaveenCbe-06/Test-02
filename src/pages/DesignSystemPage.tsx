@@ -7,6 +7,7 @@ import { FormField, Input, Select, Textarea } from '../components/ui/FormField';
 import { Heading } from '../components/ui/Heading';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
+import { ErrorState, LoadingState } from '../components/ui/StateViews';
 
 const surfaceSwatches = [
   { name: 'Parchment', token: 'bg-parchment', hex: '#FAF5EE', role: 'Main app canvas' },
@@ -308,6 +309,26 @@ export function DesignSystemPage() {
                 <span className="craft-chip craft-chip-indigo-active">Active Indigo Shelf</span>
               </div>
             </div>
+          </CardBody>
+        </Card>
+      </section>
+
+      {/* Loading & Error States */}
+      <section className="space-y-6">
+        <SectionHeader
+          eyebrow="07 · Feedback States"
+          title="Loading & error states"
+          description="Calm, informative fallback views that explain what happened and always offer a clear next action."
+        />
+        <ErrorState
+          title="Couldn’t load craft details"
+          description="This preview demonstrates Craftora’s error banner when data fails to load—offering a clear retry button and safe route back home."
+          detail="Network timeout (example preview)"
+          onRetry={() => {}}
+        />
+        <Card>
+          <CardBody>
+            <LoadingState label="Preview loading skeleton" cards={3} />
           </CardBody>
         </Card>
       </section>

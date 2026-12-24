@@ -78,6 +78,8 @@ interface CollectionContextValue {
   completedLessonIds: string[];
   inProgressLessonIds: string[];
   exploredCraftIds: string[];
+  storageError: string | null;
+  dismissStorageError: () => void;
   isSaved: (craftId: string) => boolean;
   toggleSaveCraft: (craftId: string) => void;
   removeSavedCraft: (craftId: string) => void;
@@ -103,12 +105,16 @@ const CollectionContext = createContext<CollectionContextValue | null>(null);
 
 export function CollectionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<CollectionState>(() => loadInitialState());
+  const [storageError, setStorageError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setStorageError(null);
     } catch {
-      // Ignore storage quota or private-mode errors gracefully
+      setStorageError(
+        'Your browser could not save changes to local storage (it may be full or in private mode). Export a backup to keep your collection safe.'
+      );
     }
   }, [state]);
 
@@ -146,6 +152,8 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       completedLessonIds: state.completedLessonIds,
       inProgressLessonIds,
       exploredCraftIds: state.exploredCraftIds,
+      storageError,
+      dismissStorageError: () => setStorageError(null),
       isSaved: (craftId) => state.savedCraftIds.includes(craftId),
       toggleSaveCraft: (craftId) => {
         setState((prev) => {
@@ -355,7 +363,7 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
         }
       },
     };
-  }, [state]);
+  }, [state, storageError]);
 
   return (
     <CollectionContext.Provider value={value}>

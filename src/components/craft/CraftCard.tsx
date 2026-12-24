@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Globe2, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, Globe2, ImageOff, MapPin } from 'lucide-react';
 import type { Craft } from '../../types/craft';
 import { Badge } from '../ui/Badge';
 import { CraftArtwork } from './CraftArtwork';
@@ -10,6 +11,9 @@ interface CraftCardProps {
 }
 
 export function CraftCard({ craft }: CraftCardProps) {
+  const [imageError, setImageError] = useState(false);
+  const showPhoto = Boolean(craft.illustration.imageUrl) && !imageError;
+
   return (
     <article className="craft-card-interactive group relative flex flex-col overflow-hidden">
       {/* Craft Image / Illustration */}
@@ -19,12 +23,32 @@ export function CraftCard({ craft }: CraftCardProps) {
           className="block h-full w-full"
           aria-label={`Open details for ${craft.name}`}
         >
-          <CraftArtwork
-            patternKey={craft.illustration.patternKey}
-            palette={craft.illustration.palette}
-            label={craft.illustration.alt}
-            className="transition-transform duration-300 group-hover:scale-[1.03]"
-          />
+          {showPhoto ? (
+            <img
+              src={craft.illustration.imageUrl}
+              alt={craft.illustration.alt}
+              onError={() => setImageError(true)}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : imageError ? (
+            <div
+              role="img"
+              aria-label={`Image unavailable for ${craft.name} — conceptual placeholder only`}
+              className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-sand via-parchment to-clay/60 px-4 text-center"
+            >
+              <ImageOff className="mb-1.5 h-6 w-6 text-taupe" aria-hidden="true" />
+              <p className="text-xs font-medium text-ink">Image unavailable</p>
+              <p className="text-[10px] text-taupe">Placeholder — not an artifact</p>
+            </div>
+          ) : (
+            <CraftArtwork
+              patternKey={craft.illustration.patternKey}
+              palette={craft.illustration.palette}
+              label={craft.illustration.alt}
+              className="transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          )}
         </Link>
         <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5">
           <Badge

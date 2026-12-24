@@ -62,6 +62,8 @@ export function CollectionPage() {
     getLessonStatus,
     exportCollectionJson,
     importCollectionJson,
+    storageError,
+    dismissStorageError,
   } = useCollection();
 
   const [tab, setTab] = useState<CollectionTab>('all');
@@ -183,6 +185,29 @@ export function CollectionPage() {
           </p>
         </div>
       </div>
+
+      {/* Storage Write Warning (if localStorage is blocked or full) */}
+      {storageError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-2xl border border-terracotta/35 bg-terracotta-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-start gap-2.5 text-xs leading-relaxed text-ink">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-terracotta-dark" aria-hidden="true" />
+            <span>
+              <strong>Local saving issue:</strong> {storageError}
+            </span>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              Export Backup
+            </Button>
+            <Button variant="ghost" size="sm" onClick={dismissStorageError}>
+              Dismiss
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Local Storage Notice & Portable Backup */}
       <section className="craft-card-soft flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

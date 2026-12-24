@@ -515,42 +515,55 @@ export function LearnPage() {
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredGlossary.map((entry) => (
-              <div
-                key={entry.id}
-                className="craft-card flex flex-col p-5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="craft-h3">{entry.term}</h3>
-                    {entry.pronunciation && (
-                      <p className="text-xs italic text-taupe">{entry.pronunciation}</p>
-                    )}
+          {filteredGlossary.length === 0 ? (
+            <EmptyState
+              icon={<HelpCircle className="h-6 w-6" />}
+              title={`No glossary terms matched “${glossaryQuery.trim()}”`}
+              description="Try searching a shorter word like dye, clay, stitch, or loom—or clear your search to browse all terms A–Z."
+              action={
+                <Button onClick={() => setGlossaryQuery('')}>
+                  Clear glossary search
+                </Button>
+              }
+            />
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredGlossary.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="craft-card flex flex-col p-5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="craft-h3">{entry.term}</h3>
+                      {entry.pronunciation && (
+                        <p className="text-xs italic text-taupe">{entry.pronunciation}</p>
+                      )}
+                    </div>
+                    <Badge tone="neutral">{entry.category}</Badge>
                   </div>
-                  <Badge tone="neutral">{entry.category}</Badge>
+                  <p className="craft-body mt-3 flex-1">{entry.definition}</p>
+                  {entry.relatedCraftSlugs.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-stone/60 pt-3">
+                      {entry.relatedCraftSlugs.map((slug) => {
+                        const craft = craftsBySlug[slug];
+                        if (!craft) return null;
+                        return (
+                          <Link
+                            key={slug}
+                            to={`/crafts/${slug}`}
+                            className="text-xs font-semibold text-terracotta-dark hover:underline"
+                          >
+                            {craft.name} →
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-                <p className="craft-body mt-3 flex-1">{entry.definition}</p>
-                {entry.relatedCraftSlugs.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2 border-t border-stone/60 pt-3">
-                    {entry.relatedCraftSlugs.map((slug) => {
-                      const craft = craftsBySlug[slug];
-                      if (!craft) return null;
-                      return (
-                        <Link
-                          key={slug}
-                          to={`/crafts/${slug}`}
-                          className="text-xs font-semibold text-terracotta-dark hover:underline"
-                        >
-                          {craft.name} →
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
