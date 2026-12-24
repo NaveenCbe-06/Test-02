@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   Bookmark,
   BookOpen,
@@ -116,6 +117,7 @@ export function CollectionPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
+        as="h1"
         eyebrow="My Collection"
         title="Saved crafts & learning lists"
         description="View everything you bookmarked, remove items anytime, and group crafts and guides into simple lists saved privately in your browser."
@@ -197,12 +199,20 @@ export function CollectionPage() {
             </p>
             {backupFeedback && (
               <p
-                role="status"
-                className={`mt-1.5 text-xs font-medium ${
+                role={backupFeedback.ok ? 'status' : 'alert'}
+                className={`mt-2 inline-flex items-start gap-1.5 text-xs font-medium ${
                   backupFeedback.ok ? 'text-sage' : 'text-terracotta-dark'
                 }`}
               >
-                {backupFeedback.message}
+                {backupFeedback.ok ? (
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {backupFeedback.ok ? 'Backup updated: ' : 'Could not import: '}
+                  {backupFeedback.message}
+                </span>
               </p>
             )}
           </div>

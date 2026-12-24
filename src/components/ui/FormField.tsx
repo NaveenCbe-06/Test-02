@@ -1,3 +1,4 @@
+import { AlertCircle } from 'lucide-react';
 import type {
   InputHTMLAttributes,
   ReactNode,
@@ -21,11 +22,20 @@ export function FormField({ id, label, helper, error, children }: FormFieldProps
       </label>
       {children}
       {error ? (
-        <p className="craft-field-error" role="alert">
-          {error}
+        <p
+          id={`${id}-error`}
+          className="craft-field-error inline-flex items-start gap-1.5"
+          role="alert"
+        >
+          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       ) : (
-        helper && <p className="craft-helper">{helper}</p>
+        helper && (
+          <p id={`${id}-helper`} className="craft-helper">
+            {helper}
+          </p>
+        )
       )}
     </div>
   );
@@ -38,6 +48,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 export function Input({ hasError = false, className = '', ...props }: InputProps) {
   return (
     <input
+      aria-invalid={hasError || undefined}
       className={`craft-input ${hasError ? 'craft-input-error' : ''} ${className}`}
       {...props}
     />
@@ -51,6 +62,7 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 export function Select({ hasError = false, className = '', children, ...props }: SelectProps) {
   return (
     <select
+      aria-invalid={hasError || undefined}
       className={`craft-select ${hasError ? 'craft-input-error' : ''} ${className}`}
       {...props}
     >
@@ -66,6 +78,7 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 export function Textarea({ hasError = false, className = '', ...props }: TextareaProps) {
   return (
     <textarea
+      aria-invalid={hasError || undefined}
       className={`craft-textarea ${hasError ? 'craft-input-error' : ''} ${className}`}
       {...props}
     />

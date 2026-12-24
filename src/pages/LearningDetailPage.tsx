@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -231,10 +232,23 @@ export function LearningDetailPage() {
                           <button
                             key={opt}
                             type="button"
+                            aria-pressed={isPicked}
                             onClick={() => setAnswers((prev) => ({ ...prev, [qIdx]: optIdx }))}
-                            className={`w-full rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${style}`}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${style}`}
                           >
-                            {opt}
+                            <span>{opt}</span>
+                            {chosen !== undefined && isRight && (
+                              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold">
+                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                Correct
+                              </span>
+                            )}
+                            {chosen !== undefined && isPicked && !isRight && (
+                              <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold">
+                                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                Not quite
+                              </span>
+                            )}
                           </button>
                         );
                       })}

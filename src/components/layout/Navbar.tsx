@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import {
   Bookmark,
@@ -22,6 +22,8 @@ const primaryNav = [
 export function Navbar() {
   const { totalSavedCount, completedLessonIds } = useCollection();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
 
   // Close mobile drawer on navigation
@@ -29,11 +31,15 @@ export function Navbar() {
     setDrawerOpen(false);
   }, [pathname]);
 
-  // Allow Escape key to close mobile drawer & lock background scroll when open
+  // Allow Escape key to close mobile drawer, move focus inside, and lock background scroll
   useEffect(() => {
     if (!drawerOpen) return;
+    drawerCloseRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -98,6 +104,7 @@ export function Navbar() {
 
             {/* Mobile Touch Drawer Button (>= 44x44px hit area) */}
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
@@ -128,8 +135,12 @@ export function Navbar() {
             <div className="flex h-16 items-center justify-between border-b border-stone px-5">
               <BrandLogo size="sm" showTagline onClick={() => setDrawerOpen(false)} />
               <button
+                ref={drawerCloseRef}
                 type="button"
-                onClick={() => setDrawerOpen(false)}
+                onClick={() => {
+                  setDrawerOpen(false);
+                  menuButtonRef.current?.focus();
+                }}
                 aria-label="Close navigation menu"
                 className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-stone bg-cream text-ink hover:bg-sand cursor-pointer"
               >

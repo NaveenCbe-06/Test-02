@@ -112,9 +112,10 @@ export function DesignSystemPage() {
         />
         <Card>
           <CardBody className="space-y-6">
-            <Heading as="h1" eyebrow="Eyebrow · 11px uppercase tracked">
-              H1 Display — Crafted Stories
-            </Heading>
+            <div>
+              <p className="craft-eyebrow mb-2">Eyebrow · 11px uppercase tracked</p>
+              <p className="craft-h1">H1 Display — Crafted Stories</p>
+            </div>
             <div className="border-t border-stone/60 pt-5">
               <Heading as="h2">H2 Section Heading — Exploring Natural Dyes</Heading>
             </div>
@@ -227,7 +228,7 @@ export function DesignSystemPage() {
             </FormField>
 
             <FormField id="ds-error" label="Example error state" error="Please enter at least 2 characters for the shelf name.">
-              <Input id="ds-error" hasError defaultValue="A" />
+              <Input id="ds-error" hasError aria-describedby="ds-error-error" defaultValue="A" />
             </FormField>
 
             <div className="space-y-1.5">

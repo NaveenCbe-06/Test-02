@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -50,6 +50,7 @@ export function CraftDetailPage() {
     example: CraftExample;
     usingPlaceholder: boolean;
   } | null>(null);
+  const modalCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (craft) {
@@ -59,11 +60,16 @@ export function CraftDetailPage() {
 
   useEffect(() => {
     if (!inspectedExample) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    modalCloseRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setInspectedExample(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus();
+    };
   }, [inspectedExample]);
 
   const relatedCrafts = useMemo(
@@ -520,6 +526,7 @@ export function CraftDetailPage() {
               )}
 
               <button
+                ref={modalCloseRef}
                 type="button"
                 onClick={() => setInspectedExample(null)}
                 aria-label="Close example view"
@@ -541,9 +548,9 @@ export function CraftDetailPage() {
                 </Badge>
               </div>
               <div>
-                <h3 id="example-modal-title" className="craft-h2">
+                <h2 id="example-modal-title" className="craft-h2">
                   {inspectedExample.example.title}
-                </h3>
+                </h2>
                 <p className="craft-body mt-2">{inspectedExample.example.caption}</p>
               </div>
               <div className="flex flex-wrap items-center gap-3 border-t border-stone/60 pt-4">

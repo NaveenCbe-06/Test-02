@@ -204,6 +204,7 @@ export function ExplorePage() {
   return (
     <div className="space-y-7">
       <SectionHeader
+        as="h1"
         eyebrow="Craft Directory"
         title="Explore traditional crafts"
         description={`Browse ${crafts.length} curated traditions across ${craftRegions.length} regions. Combine filters for region, category, material, and learning time—or sort to find your next read.`}

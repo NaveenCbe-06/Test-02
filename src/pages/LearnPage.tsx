@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   BookOpen,
   CheckCircle2,
@@ -133,6 +134,7 @@ export function LearnPage() {
   return (
     <div className="space-y-8">
       <SectionHeader
+        as="h1"
         eyebrow="Learning Hub"
         title="Guides, explainers & activity ideas"
         description="Explore beginner-friendly reading guides, clear technique explainers, and simple hands-on activities that complement the Craft Directory."
@@ -452,10 +454,23 @@ export function LearnPage() {
                                 <button
                                   key={opt}
                                   type="button"
+                                  aria-pressed={isPicked}
                                   onClick={() => handleAnswer(qIdx, optIdx)}
-                                  className={`w-full rounded-xl border px-3.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer ${style}`}
+                                  className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-colors cursor-pointer ${style}`}
                                 >
-                                  {opt}
+                                  <span>{opt}</span>
+                                  {chosen !== undefined && isRight && (
+                                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold">
+                                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Correct
+                                    </span>
+                                  )}
+                                  {chosen !== undefined && isPicked && !isRight && (
+                                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold">
+                                      <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                      Not quite
+                                    </span>
+                                  )}
                                 </button>
                               );
                             })}

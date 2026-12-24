@@ -24,8 +24,8 @@
   --color-taupe: #6E6256;           /* Muted helper & metadata (~5.5:1) */
 
   /* Heritage Accent Palette */
-  --color-terracotta: #C15435;      /* Primary action / brand spark */
-  --color-terracotta-dark: #9B3F25; /* Hover & high-contrast text */
+  --color-terracotta: #B2492C;      /* Primary action / brand spark (~5.25:1 w/ cream) */
+  --color-terracotta-dark: #8D361E; /* Hover & high-contrast text */
   --color-terracotta-soft: #F7E8E1; /* Warm wash */
 
   --color-indigo: #2C4468;          /* Secondary learning & craft depth */
@@ -75,7 +75,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-terracotta);
+    outline: 2.5px solid var(--color-indigo);
     outline-offset: 2px;
   }
 }
