@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -49,6 +49,13 @@ export function LearnPage() {
       ? initialLessonId
       : lessons[0].id
   );
+
+  useEffect(() => {
+    if (initialLessonId && lessons.some((l) => l.id === initialLessonId)) {
+      setSelectedLessonId(initialLessonId);
+      setActiveTab('all');
+    }
+  }, [initialLessonId]);
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [answers, setAnswers] = useState<Record<string, Record<number, number>>>({});
 

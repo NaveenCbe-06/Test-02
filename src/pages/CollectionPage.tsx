@@ -134,6 +134,7 @@ export function CollectionPage() {
                     clearAllSaved();
                     setConfirmClearAll(false);
                     setActiveShelfId('all');
+                    setTab('all');
                   }}
                 >
                   Yes, clear all

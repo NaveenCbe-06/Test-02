@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Compass, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
@@ -46,29 +46,30 @@ const validTimes: LearningTimeRange[] = ['All', 'quick', 'medium', 'deep'];
 export function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const initialCategory = searchParams.get('category') as CraftCategory | null;
-  const initialRegion = searchParams.get('region') as CraftRegion | null;
-  const initialMaterial = searchParams.get('material') as MaterialGroup | null;
-  const initialTime = searchParams.get('time') as LearningTimeRange | null;
-  const initialSort = searchParams.get('sort') as SortOption | null;
-  const initialQuery = searchParams.get('q') ?? '';
+  const urlCategory = searchParams.get('category') as CraftCategory | null;
+  const urlRegion = searchParams.get('region') as CraftRegion | null;
+  const urlMaterial = searchParams.get('material') as MaterialGroup | null;
+  const urlTime = searchParams.get('time') as LearningTimeRange | null;
+  const urlSort = searchParams.get('sort') as SortOption | null;
+  const urlQuery = searchParams.get('q') ?? '';
 
-  const [query, setQuery] = useState(initialQuery);
-  const [category, setCategory] = useState<CraftCategory | 'All'>(
-    initialCategory && craftCategories.includes(initialCategory) ? initialCategory : 'All'
-  );
-  const [region, setRegion] = useState<CraftRegion | 'All'>(
-    initialRegion && craftRegions.includes(initialRegion) ? initialRegion : 'All'
-  );
-  const [material, setMaterial] = useState<MaterialGroup | 'All'>(
-    initialMaterial && craftMaterialGroups.includes(initialMaterial) ? initialMaterial : 'All'
-  );
-  const [learningTime, setLearningTime] = useState<LearningTimeRange>(
-    initialTime && validTimes.includes(initialTime) ? initialTime : 'All'
-  );
-  const [sortBy, setSortBy] = useState<SortOption>(
-    initialSort && validSorts.includes(initialSort) ? initialSort : 'curated'
-  );
+  const [query, setQuery] = useState(urlQuery);
+
+  // Keep filters and search in sync when navigating via header/footer/chip links
+  useEffect(() => {
+    setQuery(urlQuery);
+  }, [urlQuery]);
+
+  const category: CraftCategory | 'All' =
+    urlCategory && craftCategories.includes(urlCategory) ? urlCategory : 'All';
+  const region: CraftRegion | 'All' =
+    urlRegion && craftRegions.includes(urlRegion) ? urlRegion : 'All';
+  const material: MaterialGroup | 'All' =
+    urlMaterial && craftMaterialGroups.includes(urlMaterial) ? urlMaterial : 'All';
+  const learningTime: LearningTimeRange =
+    urlTime && validTimes.includes(urlTime) ? urlTime : 'All';
+  const sortBy: SortOption =
+    urlSort && validSorts.includes(urlSort) ? urlSort : 'curated';
 
   const updateParam = (key: string, value: string, emptyValue = 'All') => {
     const next = new URLSearchParams(searchParams);
@@ -86,35 +87,26 @@ export function ExplorePage() {
   };
 
   const handleCategoryChange = (next: CraftCategory | 'All') => {
-    setCategory(next);
     updateParam('category', next);
   };
 
   const handleRegionChange = (next: CraftRegion | 'All') => {
-    setRegion(next);
     updateParam('region', next);
   };
 
   const handleMaterialChange = (next: MaterialGroup | 'All') => {
-    setMaterial(next);
     updateParam('material', next);
   };
 
   const handleTimeChange = (next: LearningTimeRange) => {
-    setLearningTime(next);
     updateParam('time', next);
   };
 
   const handleSortChange = (next: SortOption) => {
-    setSortBy(next);
     updateParam('sort', next, 'curated');
   };
 
   const applySuggestion = (term: string) => {
-    setCategory('All');
-    setRegion('All');
-    setMaterial('All');
-    setLearningTime('All');
     setQuery(term);
     const next = new URLSearchParams();
     next.set('q', term);
@@ -124,11 +116,6 @@ export function ExplorePage() {
 
   const resetFilters = () => {
     setQuery('');
-    setCategory('All');
-    setRegion('All');
-    setMaterial('All');
-    setLearningTime('All');
-    setSortBy('curated');
     setSearchParams({}, { replace: true });
   };
 

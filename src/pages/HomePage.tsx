@@ -272,7 +272,7 @@ export function HomePage() {
             {previewLessons.map((lesson) => (
               <Link
                 key={lesson.id}
-                to={`/learn?lesson=${lesson.id}`}
+                to={`/learn/${lesson.id}`}
                 className="group flex items-start justify-between gap-4 rounded-2xl border border-cream/15 bg-cream/10 p-5 transition-colors hover:bg-cream/16"
               >
                 <div>
