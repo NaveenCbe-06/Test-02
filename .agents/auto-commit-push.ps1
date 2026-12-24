@@ -1,6 +1,13 @@
 $ErrorActionPreference = 'Continue'
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+$gitTmp = Join-Path $repoRoot '.git\tmp'
+if (-not (Test-Path -LiteralPath $gitTmp)) {
+    try { New-Item -ItemType Directory -Path $gitTmp -Force | Out-Null } catch { }
+}
+$env:TEMP = $gitTmp
+$env:TMP = $gitTmp
+$env:TMPDIR = $gitTmp
 $logFile = Join-Path $repoRoot '.git\antigravity-auto-push.log'
 $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
 
