@@ -14,10 +14,14 @@ import {
   Trash2,
 } from 'lucide-react';
 import { craftsById } from '../data/crafts';
-import { lessons, lessonsById } from '../data/lessons';
+import { lessonsById } from '../data/lessons';
 import type { LearningItemKind } from '../types/craft';
 import { useCollection } from '../context/CollectionContext';
 import { CraftCard } from '../components/craft/CraftCard';
+import {
+  LearningStatusBadge,
+  LearningStatusControl,
+} from '../components/craft/LearningStatusControl';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -42,6 +46,7 @@ export function CollectionPage() {
     shelves,
     notes,
     completedLessonIds,
+    inProgressLessonIds,
     exploredCraftIds,
     createShelf,
     deleteShelf,
@@ -50,7 +55,7 @@ export function CollectionPage() {
     removeSavedCraft,
     removeSavedLesson,
     clearAllSaved,
-    isLessonComplete,
+    getLessonStatus,
   } = useCollection();
 
   const [tab, setTab] = useState<CollectionTab>('all');
@@ -138,13 +143,13 @@ export function CollectionPage() {
         <div className="craft-card p-4 sm:p-5">
           <p className="flex items-center gap-1.5 text-xs font-medium text-taupe">
             <CheckCircle2 className="h-3.5 w-3.5 text-sage" aria-hidden="true" />
-            Lessons Done
+            Optional Progress
           </p>
-          <p className="mt-1 font-serif text-2xl font-medium text-ink sm:text-3xl">
-            {completedLessonIds.length}
-            <span className="ml-1 text-sm font-normal text-taupe sm:text-base">
-              / {lessons.length}
-            </span>
+          <p className="mt-1 font-serif text-lg font-medium text-ink sm:text-xl">
+            {completedLessonIds.length} completed
+          </p>
+          <p className="text-[11px] text-taupe">
+            {inProgressLessonIds.length} in progress
           </p>
         </div>
       </div>
@@ -402,7 +407,7 @@ export function CollectionPage() {
                   {displayedLessons.map((item) => {
                     const meta = kindMeta[item.kind];
                     const Icon = meta.icon;
-                    const done = isLessonComplete(item.id);
+                    const itemStatus = getLessonStatus(item.id);
                     return (
                       <article key={item.id} className="craft-card flex flex-col p-5">
                         <div className="flex items-start justify-between gap-2">
@@ -410,12 +415,7 @@ export function CollectionPage() {
                             <Icon className="h-3 w-3" aria-hidden="true" />
                             {meta.label}
                           </Badge>
-                          {done && (
-                            <CheckCircle2
-                              className="h-4 w-4 shrink-0 text-sage"
-                              aria-label="Completed"
-                            />
-                          )}
+                          <LearningStatusBadge status={itemStatus} />
                         </div>
 
                         <h3 className="craft-h3 mt-3">{item.title}</h3>
@@ -427,6 +427,14 @@ export function CollectionPage() {
                             <Clock className="h-3 w-3" aria-hidden="true" />
                             {item.estimatedTime}
                           </span>
+                        </div>
+
+                        {/* Optional Progress Control */}
+                        <div className="mt-3.5 border-t border-stone/50 pt-3">
+                          <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-taupe">
+                            Progress (optional)
+                          </p>
+                          <LearningStatusControl lessonId={item.id} compact />
                         </div>
 
                         {/* Organize Learning Item into Lists */}

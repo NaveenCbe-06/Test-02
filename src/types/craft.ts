@@ -185,6 +185,8 @@ export interface LessonSection {
 
 export type LearningItemKind = 'guide' | 'explainer' | 'activity';
 
+export type LearningStatus = 'not-started' | 'in-progress' | 'completed';
+
 export interface Lesson {
   id: string;
   kind: LearningItemKind;
@@ -222,6 +224,7 @@ export interface CollectionState {
   savedLessonIds: string[];
   shelves: CollectionShelf[];
   notes: Record<string, string>;
+  lessonProgress: Record<string, LearningStatus>;
   completedLessonIds: string[];
   exploredCraftIds: string[];
 }

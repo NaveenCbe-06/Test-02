@@ -61,7 +61,8 @@ const discoveryPillars = [
 ];
 
 export function HomePage() {
-  const { savedCraftIds, completedLessonIds, exploredCraftIds } = useCollection();
+  const { savedCraftIds, completedLessonIds, inProgressLessonIds, exploredCraftIds } =
+    useCollection();
   const featured = crafts[0];
   const discoveryCrafts = crafts.slice(1, 5);
   const previewLessons = lessons.slice(0, 2);
@@ -262,7 +263,7 @@ export function HomePage() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <span className="text-xs font-medium text-[#F1C999]">
-                {completedLessonIds.length} of {lessons.length} starter lessons completed
+                {completedLessonIds.length} completed · {inProgressLessonIds.length} in progress (optional)
               </span>
             </div>
           </div>

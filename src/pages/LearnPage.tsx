@@ -19,6 +19,10 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { EmptyState } from '../components/ui/EmptyState';
 import { SaveLessonButton } from '../components/craft/SaveLessonButton';
+import {
+  LearningStatusBadge,
+  LearningStatusControl,
+} from '../components/craft/LearningStatusControl';
 import { SearchInput } from '../components/ui/SearchInput';
 import { SectionHeader } from '../components/ui/SectionHeader';
 
@@ -47,7 +51,7 @@ export function LearnPage() {
   const [glossaryQuery, setGlossaryQuery] = useState('');
   const [answers, setAnswers] = useState<Record<string, Record<number, number>>>({});
 
-  const { isLessonComplete, markLessonComplete, completedLessonIds } = useCollection();
+  const { getLessonStatus, inProgressLessonIds, completedLessonIds } = useCollection();
 
   const filteredItems = useMemo(() => {
     const q = learnQuery.trim().toLowerCase();
@@ -72,7 +76,8 @@ export function LearnPage() {
     lessons[0];
 
   const lessonAnswers = answers[activeLesson.id] ?? {};
-  const completed = isLessonComplete(activeLesson.id);
+  const activeStatus = getLessonStatus(activeLesson.id);
+  const completed = activeStatus === 'completed';
   const linkedCraft = craftsBySlug[activeLesson.craftSlug];
   const relatedCrafts = (activeLesson.relatedCraftSlugs ?? [])
     .map((slug) => craftsBySlug[slug])
@@ -132,10 +137,17 @@ export function LearnPage() {
         title="Guides, explainers & activity ideas"
         description="Explore beginner-friendly reading guides, clear technique explainers, and simple hands-on activities that complement the Craft Directory."
         action={
-          <Badge tone="sage" className="px-3.5 py-1.5 text-xs">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {completedLessonIds.length} / {lessons.length} completed
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {inProgressLessonIds.length > 0 && (
+              <Badge tone="ochre" className="px-3 py-1 text-xs">
+                {inProgressLessonIds.length} in progress
+              </Badge>
+            )}
+            <Badge tone="sage" className="px-3 py-1 text-xs">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {completedLessonIds.length} completed · optional
+            </Badge>
+          </div>
         }
       />
 
@@ -231,7 +243,7 @@ export function LearnPage() {
               <aside className="space-y-3 lg:col-span-4">
                 {filteredItems.map((item) => {
                   const isSelected = item.id === activeLesson.id;
-                  const done = isLessonComplete(item.id);
+                  const itemStatus = getLessonStatus(item.id);
                   const meta = kindMeta[item.kind];
                   return (
                     <button
@@ -248,21 +260,14 @@ export function LearnPage() {
                         <Badge tone={meta.badgeTone} className="text-[10px]">
                           {meta.label}
                         </Badge>
-                        <div className="flex items-center gap-1.5">
-                          {done && (
-                            <CheckCircle2
-                              className="h-4 w-4 shrink-0 text-sage"
-                              aria-label="Completed"
-                            />
-                          )}
-                          <SaveLessonButton lessonId={item.id} lessonTitle={item.title} />
-                        </div>
+                        <SaveLessonButton lessonId={item.id} lessonTitle={item.title} />
                       </div>
 
                       <h3 className="craft-h3 mt-2 text-lg">{item.title}</h3>
                       <p className="craft-body mt-1 line-clamp-2 text-xs">{item.summary}</p>
 
-                      <div className="mt-2.5 flex flex-wrap gap-1">
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <LearningStatusBadge status={itemStatus} />
                         {item.tags.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
@@ -467,17 +472,16 @@ export function LearnPage() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone/70 pt-5">
-                  <Button
-                    variant={completed ? 'outline' : 'primary'}
-                    onClick={() => markLessonComplete(activeLesson.id)}
-                  >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    {completed ? 'Marked Complete' : 'Mark as Complete'}
-                  </Button>
+                <div className="flex flex-col gap-3 border-t border-stone/70 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-medium text-taupe">
+                      Track your pace (optional):
+                    </p>
+                    <LearningStatusControl lessonId={activeLesson.id} />
+                  </div>
                   {allQuestionsAnswered && !completed && (
                     <span className="text-xs font-medium text-sage">
-                      All questions answered — ready to mark complete!
+                      Ready to mark completed whenever you like!
                     </span>
                   )}
                 </div>

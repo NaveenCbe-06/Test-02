@@ -17,6 +17,10 @@ import type { LearningItemKind } from '../types/craft';
 import { useCollection } from '../context/CollectionContext';
 import { CraftCard } from '../components/craft/CraftCard';
 import { SaveLessonButton } from '../components/craft/SaveLessonButton';
+import {
+  LearningStatusBadge,
+  LearningStatusControl,
+} from '../components/craft/LearningStatusControl';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { NotFoundPage } from './NotFoundPage';
@@ -33,7 +37,7 @@ const kindMeta: Record<
 export function LearningDetailPage() {
   const { id } = useParams<{ id: string }>();
   const item = id ? lessonsById[id] : undefined;
-  const { isLessonComplete, markLessonComplete } = useCollection();
+  const { getLessonStatus, setLessonStatus } = useCollection();
   const [answers, setAnswers] = useState<Record<number, number>>({});
 
   if (!item) {
@@ -42,7 +46,8 @@ export function LearningDetailPage() {
 
   const meta = kindMeta[item.kind];
   const KindIcon = meta.icon;
-  const completed = isLessonComplete(item.id);
+  const status = getLessonStatus(item.id);
+  const completed = status === 'completed';
 
   const primaryCraft = craftsBySlug[item.craftSlug];
   const relatedCrafts = [
@@ -73,12 +78,7 @@ export function LearningDetailPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to Learning Hub
         </Link>
-        {completed && (
-          <Badge tone="sage">
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Completed
-          </Badge>
-        )}
+        <LearningStatusBadge status={status} />
       </div>
 
       {/* Header Panel */}
@@ -109,24 +109,26 @@ export function LearningDetailPage() {
           ))}
         </div>
 
-        <div className="mt-7 flex flex-wrap items-center gap-3">
-          <Button
-            variant={completed ? 'outline' : 'primary'}
-            onClick={() => markLessonComplete(item.id)}
-          >
-            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            {completed ? 'Marked Complete' : 'Mark as Complete'}
-          </Button>
-          <SaveLessonButton lessonId={item.id} lessonTitle={item.title} variant="pill" />
-          {primaryCraft && (
-            <Link
-              to={`/crafts/${primaryCraft.slug}`}
-              className="craft-btn craft-btn-soft craft-btn-md"
-            >
-              Explore {primaryCraft.name}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          )}
+        <div className="mt-7 space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <SaveLessonButton lessonId={item.id} lessonTitle={item.title} variant="pill" />
+            {primaryCraft && (
+              <Link
+                to={`/crafts/${primaryCraft.slug}`}
+                className="craft-btn craft-btn-soft craft-btn-md"
+              >
+                Explore {primaryCraft.name}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-stone/75 bg-parchment/75 p-4">
+            <p className="mb-2 text-xs font-medium text-sepia">
+              Optional progress <span className="text-taupe">— move at your own pace, no scores</span>
+            </p>
+            <LearningStatusControl lessonId={item.id} />
+          </div>
         </div>
       </header>
 
@@ -248,9 +250,9 @@ export function LearningDetailPage() {
               })}
 
               {allQuestionsAnswered && !completed && (
-                <Button onClick={() => markLessonComplete(item.id)}>
+                <Button onClick={() => setLessonStatus(item.id, 'completed')}>
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  Mark as Complete
+                  Mark as Completed
                 </Button>
               )}
             </section>

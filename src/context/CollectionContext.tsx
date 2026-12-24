@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { CollectionShelf, CollectionState } from '../types/craft';
+import type { CollectionShelf, CollectionState, LearningStatus } from '../types/craft';
 
 const STORAGE_KEY = 'craftora.collection.v1';
 
@@ -18,6 +18,7 @@ const DEFAULT_STATE: CollectionState = {
     { id: 'shelf-inspiration', name: 'Weekend Inspiration', craftIds: [], lessonIds: [] },
   ],
   notes: {},
+  lessonProgress: {},
   completedLessonIds: [],
   exploredCraftIds: [],
 };
@@ -36,14 +37,30 @@ function loadInitialState(): CollectionState {
             lessonIds: Array.isArray(shelf.lessonIds) ? shelf.lessonIds : [],
           }))
         : DEFAULT_STATE.shelves;
+
+    const completedFromLegacy = Array.isArray(parsed.completedLessonIds)
+      ? parsed.completedLessonIds
+      : [];
+    const progress: Record<string, LearningStatus> =
+      parsed.lessonProgress && typeof parsed.lessonProgress === 'object'
+        ? { ...parsed.lessonProgress }
+        : {};
+    for (const id of completedFromLegacy) {
+      if (!progress[id]) {
+        progress[id] = 'completed';
+      }
+    }
+    const derivedCompleted = Object.entries(progress)
+      .filter(([, status]) => status === 'completed')
+      .map(([id]) => id);
+
     return {
       savedCraftIds: Array.isArray(parsed.savedCraftIds) ? parsed.savedCraftIds : [],
       savedLessonIds: Array.isArray(parsed.savedLessonIds) ? parsed.savedLessonIds : [],
       shelves: normalizedShelves,
       notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
-      completedLessonIds: Array.isArray(parsed.completedLessonIds)
-        ? parsed.completedLessonIds
-        : [],
+      lessonProgress: progress,
+      completedLessonIds: derivedCompleted,
       exploredCraftIds: Array.isArray(parsed.exploredCraftIds) ? parsed.exploredCraftIds : [],
     };
   } catch {
@@ -57,7 +74,9 @@ interface CollectionContextValue {
   totalSavedCount: number;
   shelves: CollectionShelf[];
   notes: Record<string, string>;
+  lessonProgress: Record<string, LearningStatus>;
   completedLessonIds: string[];
+  inProgressLessonIds: string[];
   exploredCraftIds: string[];
   isSaved: (craftId: string) => boolean;
   toggleSaveCraft: (craftId: string) => void;
@@ -72,6 +91,8 @@ interface CollectionContextValue {
   deleteShelf: (shelfId: string) => void;
   toggleCraftInShelf: (shelfId: string, craftId: string) => void;
   toggleLessonInShelf: (shelfId: string, lessonId: string) => void;
+  getLessonStatus: (lessonId: string) => LearningStatus;
+  setLessonStatus: (lessonId: string, status: LearningStatus) => void;
   markLessonComplete: (lessonId: string) => void;
   isLessonComplete: (lessonId: string) => boolean;
 }
@@ -89,14 +110,39 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     }
   }, [state]);
 
-  const value = useMemo<CollectionContextValue>(
-    () => ({
+  const value = useMemo<CollectionContextValue>(() => {
+    const inProgressLessonIds = Object.entries(state.lessonProgress)
+      .filter(([, status]) => status === 'in-progress')
+      .map(([id]) => id);
+
+    const setLessonStatus = (lessonId: string, status: LearningStatus) => {
+      setState((prev) => {
+        const nextProgress = { ...prev.lessonProgress };
+        if (status === 'not-started') {
+          delete nextProgress[lessonId];
+        } else {
+          nextProgress[lessonId] = status;
+        }
+        const nextCompleted = Object.entries(nextProgress)
+          .filter(([, value]) => value === 'completed')
+          .map(([id]) => id);
+        return {
+          ...prev,
+          lessonProgress: nextProgress,
+          completedLessonIds: nextCompleted,
+        };
+      });
+    };
+
+    return {
       savedCraftIds: state.savedCraftIds,
       savedLessonIds: state.savedLessonIds,
       totalSavedCount: state.savedCraftIds.length + state.savedLessonIds.length,
       shelves: state.shelves,
       notes: state.notes,
+      lessonProgress: state.lessonProgress,
       completedLessonIds: state.completedLessonIds,
+      inProgressLessonIds,
       exploredCraftIds: state.exploredCraftIds,
       isSaved: (craftId) => state.savedCraftIds.includes(craftId),
       toggleSaveCraft: (craftId) => {
@@ -127,16 +173,6 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
         }));
       },
       isLessonSaved: (lessonId) => state.savedLessonIds.includes(lessonId),
-      removeSavedLesson: (lessonId) => {
-        setState((prev) => ({
-          ...prev,
-          savedLessonIds: prev.savedLessonIds.filter((id) => id !== lessonId),
-          shelves: prev.shelves.map((shelf) => ({
-            ...shelf,
-            lessonIds: shelf.lessonIds.filter((id) => id !== lessonId),
-          })),
-        }));
-      },
       toggleSaveLesson: (lessonId) => {
         setState((prev) => {
           const exists = prev.savedLessonIds.includes(lessonId);
@@ -153,6 +189,16 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
               : prev.shelves,
           };
         });
+      },
+      removeSavedLesson: (lessonId) => {
+        setState((prev) => ({
+          ...prev,
+          savedLessonIds: prev.savedLessonIds.filter((id) => id !== lessonId),
+          shelves: prev.shelves.map((shelf) => ({
+            ...shelf,
+            lessonIds: shelf.lessonIds.filter((id) => id !== lessonId),
+          })),
+        }));
       },
       clearAllSaved: () => {
         setState((prev) => ({
@@ -239,19 +285,13 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
           };
         });
       },
-      markLessonComplete: (lessonId) => {
-        setState((prev) => {
-          if (prev.completedLessonIds.includes(lessonId)) return prev;
-          return {
-            ...prev,
-            completedLessonIds: [...prev.completedLessonIds, lessonId],
-          };
-        });
-      },
-      isLessonComplete: (lessonId) => state.completedLessonIds.includes(lessonId),
-    }),
-    [state]
-  );
+      getLessonStatus: (lessonId) => state.lessonProgress[lessonId] ?? 'not-started',
+      setLessonStatus,
+      markLessonComplete: (lessonId) => setLessonStatus(lessonId, 'completed'),
+      isLessonComplete: (lessonId) =>
+        (state.lessonProgress[lessonId] ?? 'not-started') === 'completed',
+    };
+  }, [state]);
 
   return (
     <CollectionContext.Provider value={value}>
