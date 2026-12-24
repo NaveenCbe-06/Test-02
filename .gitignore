@@ -9,6 +9,14 @@ dist-ssr/
 *.log
 npm-debug.log*
 .npm-cache/
+.gradle-cache/
+
+# Generated Android build outputs
+*.apk
+android/app/build/
+android/.gradle/
+android/build/
+android/local.properties
 
 # Environment
 .env

@@ -33,6 +33,24 @@ Available scripts:
 - [docs/storage-and-accounts.md](docs/storage-and-accounts.md) — Local persistence & optional future auth notes
 - [docs/editorial-guidelines.md](docs/editorial-guidelines.md) — Respectful content & illustration standards
 
+## Android APK (Capacitor)
+
+Craftora is wrapped with Capacitor so you can build an Android `.apk` from the web bundle:
+
+```powershell
+npm run cap:sync
+$env:GRADLE_USER_HOME = 'D:\test02\.gradle-cache'
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+cd android
+.\gradlew.bat assembleDebug --no-daemon
+```
+
+Generated APK locations:
+- `D:\test02\android\app\build\outputs\apk\debug\app-debug.apk`
+- `D:\test02\apk\craftora-debug.apk` (convenience copy)
+
+Install on a connected Android phone: `adb install -r D:\test02\apk\craftora-debug.apk`
+
 ## Setup Notes
 
 - No backend or authentication provider is required; all personal data stays locally in `localStorage` (`craftora.collection.v1`) with `.json` backup export/import on `/collection`.
