@@ -310,6 +310,16 @@ export function LearnPage() {
                   <h2 className="craft-h2 mt-3">{activeLesson.title}</h2>
                   <p className="craft-lead mt-2 text-sm sm:text-base">{activeLesson.summary}</p>
 
+                  <div className="mt-4">
+                    <Link
+                      to={`/learn/${activeLesson.id}`}
+                      className="craft-btn craft-btn-soft craft-btn-sm"
+                    >
+                      Open Full Lesson Page
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  </div>
+
                   {/* Craft / Technique Tags */}
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {activeLesson.tags.map((tag) => (

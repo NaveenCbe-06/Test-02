@@ -165,7 +165,7 @@ export function CraftDetailPage() {
               <SaveButton craftId={craft.id} craftName={craft.name} variant="pill" />
               {lesson && (
                 <Link
-                  to={`/learn?lesson=${lesson.id}`}
+                  to={`/learn/${lesson.id}`}
                   className="craft-btn craft-btn-outline craft-btn-md"
                 >
                   <BookOpen className="h-4 w-4 text-indigo" aria-hidden="true" />
