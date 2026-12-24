@@ -197,7 +197,7 @@ export function LearnPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTag('All')}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${
                   selectedTag === 'All'
                     ? 'border-indigo bg-indigo text-cream'
                     : 'border-stone bg-parchment text-sepia hover:border-indigo/40'
@@ -210,7 +210,7 @@ export function LearnPage() {
                   key={tag}
                   type="button"
                   onClick={() => setSelectedTag(tag)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
+                  className={`min-h-[36px] rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${
                     selectedTag === tag
                       ? 'border-indigo bg-indigo text-cream'
                       : 'border-stone bg-parchment text-sepia hover:border-indigo/40'
@@ -242,7 +242,7 @@ export function LearnPage() {
           ) : (
             <div className="grid gap-6 lg:grid-cols-12">
               {/* Item List */}
-              <aside className="space-y-3 lg:col-span-4">
+              <aside className="grid gap-3 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1 lg:content-start">
                 {filteredItems.map((item) => {
                   const isSelected = item.id === activeLesson.id;
                   const itemStatus = getLessonStatus(item.id);

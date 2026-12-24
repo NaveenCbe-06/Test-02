@@ -75,7 +75,7 @@ export function LearningStatusControl({
               setLessonStatus(lessonId, value);
             }}
             className={`inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors cursor-pointer ${
-              compact ? 'min-h-[30px] px-2.5 py-1 text-[11px]' : 'min-h-[36px] px-3.5 py-1.5 text-xs'
+              compact ? 'min-h-[38px] px-3 py-1.5 text-[11px]' : 'min-h-[40px] px-3.5 py-1.5 text-xs'
             } ${
               isActive
                 ? activeClass

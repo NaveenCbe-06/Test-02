@@ -49,7 +49,7 @@ export function SaveLessonButton({
         saved ? `Remove ${lessonTitle} from collection` : `Save ${lessonTitle} to collection`
       }
       aria-pressed={saved}
-      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
         saved
           ? 'border-indigo bg-indigo text-cream shadow-xs'
           : 'border-stone bg-cream text-sepia hover:border-indigo/50 hover:text-indigo'

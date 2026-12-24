@@ -82,7 +82,7 @@ export function IllustrativeExampleCard({
           type="button"
           onClick={() => onInspect(example, showPlaceholder)}
           aria-label={`Inspect ${example.title} in larger view`}
-          className="absolute bottom-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-stone/80 bg-cream/92 text-ink shadow-xs transition-colors hover:border-terracotta/50 hover:text-terracotta cursor-pointer"
+          className="absolute bottom-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone/80 bg-cream/92 text-ink shadow-xs transition-colors hover:border-terracotta/50 hover:text-terracotta cursor-pointer"
         >
           <Expand className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

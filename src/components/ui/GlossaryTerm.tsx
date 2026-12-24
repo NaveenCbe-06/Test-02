@@ -43,7 +43,7 @@ export function GlossaryTerm({ entry }: GlossaryTermProps) {
           id={`glossary-tip-${entry.id}`}
           role="region"
           aria-label={`Definition of ${entry.term}`}
-          className="absolute left-0 top-full z-30 mt-2 w-72 rounded-xl border border-stone bg-cream p-3.5 text-left shadow-lg"
+          className="absolute left-0 top-full z-30 mt-2 w-[min(85vw,18rem)] max-w-[calc(100vw-2rem)] rounded-xl border border-stone bg-cream p-3.5 text-left shadow-lg"
         >
           <div className="flex items-baseline justify-between gap-2">
             <span className="font-serif text-base font-medium text-ink">{entry.term}</span>

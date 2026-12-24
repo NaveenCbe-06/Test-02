@@ -256,7 +256,7 @@ export function DesignSystemPage() {
           <CardBody className="space-y-6">
             <div>
               <p className="craft-label mb-2.5">Top Nav Pills</p>
-              <div className="flex flex-wrap gap-1.5 rounded-full border border-stone bg-parchment p-1.5 w-fit">
+              <div className="flex max-w-full flex-wrap gap-1.5 rounded-2xl border border-stone bg-parchment p-1.5 sm:w-fit sm:rounded-full">
                 <span className="craft-nav-pill craft-nav-pill-active">
                   <Home className="h-4 w-4" aria-hidden="true" />
                   Home

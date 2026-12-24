@@ -273,7 +273,7 @@ export function CollectionPage() {
           <button
             type="button"
             onClick={() => setActiveShelfId('all')}
-            className={`craft-chip min-h-[38px] ${
+            className={`craft-chip min-h-[42px] ${
               activeShelfId === 'all' ? 'craft-chip-active' : ''
             }`}
           >
@@ -288,7 +288,7 @@ export function CollectionPage() {
                 <button
                   type="button"
                   onClick={() => setActiveShelfId(shelf.id)}
-                  className={`min-h-[38px] border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  className={`min-h-[42px] border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     shelves.length > 1 ? 'rounded-l-full' : 'rounded-full'
                   } ${
                     isSelected
@@ -306,7 +306,7 @@ export function CollectionPage() {
                       deleteShelf(shelf.id);
                     }}
                     aria-label={`Delete list ${shelf.name}`}
-                    className="inline-flex min-h-[38px] items-center rounded-r-full border border-l-0 border-stone bg-parchment px-2.5 text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                    className="inline-flex min-h-[42px] items-center rounded-r-full border border-l-0 border-stone bg-parchment px-3 text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -421,7 +421,7 @@ export function CollectionPage() {
                                 key={shelf.id}
                                 type="button"
                                 onClick={() => toggleCraftInShelf(shelf.id, craft.id)}
-                                className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                className={`inline-flex min-h-[40px] items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                                   inShelf
                                     ? 'border-indigo bg-indigo-soft text-indigo'
                                     : 'border-stone bg-parchment text-sepia hover:border-indigo/40'
@@ -438,7 +438,7 @@ export function CollectionPage() {
                           <button
                             type="button"
                             onClick={() => removeSavedCraft(craft.id)}
-                            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-xs font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Remove
@@ -534,7 +534,7 @@ export function CollectionPage() {
                                 key={shelf.id}
                                 type="button"
                                 onClick={() => toggleLessonInShelf(shelf.id, item.id)}
-                                className={`inline-flex min-h-[32px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                                className={`inline-flex min-h-[40px] items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                                   inShelf
                                     ? 'border-indigo bg-indigo-soft text-indigo'
                                     : 'border-stone bg-parchment text-sepia hover:border-indigo/40'
@@ -550,7 +550,7 @@ export function CollectionPage() {
                         <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-stone/60 pt-3">
                           <Link
                             to={`/learn/${item.id}`}
-                            className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
+                            className="inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-terracotta-dark hover:underline"
                           >
                             Open Guide
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -558,7 +558,7 @@ export function CollectionPage() {
                           <button
                             type="button"
                             onClick={() => removeSavedLesson(item.id)}
-                            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
+                            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg px-3 text-xs font-medium text-taupe hover:bg-sand hover:text-terracotta-dark cursor-pointer"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Remove

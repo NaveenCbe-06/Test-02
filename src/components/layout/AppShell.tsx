@@ -11,7 +11,7 @@ export function AppShell() {
   }, [pathname]);
 
   return (
-    <div className="paper-grain flex min-h-screen flex-col bg-parchment text-ink">
+    <div className="paper-grain flex min-h-screen flex-col overflow-x-clip bg-parchment text-ink">
       {/* Keyboard accessibility skip link */}
       <a
         href="#main-content"

@@ -47,7 +47,7 @@ export function SaveButton({
       }}
       aria-label={saved ? `Remove ${craftName} from collection` : `Save ${craftName} to collection`}
       aria-pressed={saved}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-all cursor-pointer ${
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-sm transition-all cursor-pointer sm:h-10 sm:w-10 ${
         saved
           ? 'border-terracotta bg-terracotta text-cream shadow-sm'
           : 'border-stone/80 bg-cream/90 text-ink hover:border-terracotta/50 hover:text-terracotta'

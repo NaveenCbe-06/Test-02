@@ -200,7 +200,7 @@
   .craft-input,
   .craft-select,
   .craft-textarea {
-    @apply w-full border border-stone-strong bg-cream px-4 py-2.5 text-sm text-ink placeholder:text-taupe/75 transition-colors duration-150 focus:border-terracotta focus:outline-none focus:ring-3 focus:ring-terracotta/15 disabled:cursor-not-allowed disabled:bg-sand disabled:opacity-65;
+    @apply w-full border border-stone-strong bg-cream px-4 py-2.5 text-base text-ink placeholder:text-taupe/75 transition-colors duration-150 focus:border-terracotta focus:outline-none focus:ring-3 focus:ring-terracotta/15 disabled:cursor-not-allowed disabled:bg-sand disabled:opacity-65 sm:text-sm;
     border-radius: var(--radius-control);
     box-shadow: var(--shadow-warm-xs);
   }
@@ -229,7 +229,7 @@
   }
 
   .craft-tab-bar {
-    @apply inline-flex items-center gap-1 rounded-full border border-stone bg-cream p-1;
+    @apply inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-stone bg-cream p-1 sm:rounded-full;
     box-shadow: var(--shadow-warm-xs);
   }
 

@@ -112,7 +112,7 @@ export function HomePage() {
 
           {/* Right: Featured Craft Area */}
           <div className="flex flex-col border-t border-stone bg-sand/45 lg:col-span-5 lg:border-l lg:border-t-0">
-            <div className="relative aspect-[16/10] bg-sand lg:aspect-auto lg:min-h-[260px] lg:flex-1">
+            <div className="relative aspect-[16/10] sm:aspect-[16/9] bg-sand lg:aspect-auto lg:min-h-[280px] lg:flex-1">
               <Link to={`/crafts/${featured.slug}`} className="block h-full w-full">
                 <CraftArtwork
                   patternKey={featured.patternKey}

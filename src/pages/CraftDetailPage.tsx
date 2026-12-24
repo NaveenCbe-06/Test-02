@@ -104,7 +104,7 @@ export function CraftDetailPage() {
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="rounded-full border border-stone/80 bg-cream px-3 py-1 text-[11px] font-medium text-sepia transition-colors hover:border-terracotta/50 hover:text-ink"
+              className="inline-flex min-h-[36px] items-center rounded-full border border-stone/80 bg-cream px-3.5 py-1 text-xs font-medium text-sepia transition-colors hover:border-terracotta/50 hover:text-ink"
             >
               {item.label}
             </a>
@@ -116,7 +116,7 @@ export function CraftDetailPage() {
       <section className="craft-card-featured">
         <div className="grid lg:grid-cols-12">
           <div className="flex flex-col border-b border-stone/60 bg-sand lg:col-span-6 lg:border-b-0 lg:border-r">
-            <div className="aspect-[16/10] flex-1">
+            <div className="aspect-[16/10] min-h-[220px] sm:min-h-[280px] flex-1">
               <CraftArtwork
                 patternKey={craft.illustration.patternKey}
                 palette={craft.illustration.palette}
@@ -492,7 +492,7 @@ export function CraftDetailPage() {
             className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
             onClick={() => setInspectedExample(null)}
           />
-          <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl border border-stone bg-cream shadow-2xl">
+          <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-stone bg-cream shadow-2xl">
             <div className="relative aspect-[16/10] bg-sand">
               {inspectedExample.usingPlaceholder ? (
                 <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-sand via-parchment to-clay/60 px-6 text-center">

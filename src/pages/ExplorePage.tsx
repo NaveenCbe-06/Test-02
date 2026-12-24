@@ -228,7 +228,7 @@ export function ExplorePage() {
                 key={term}
                 type="button"
                 onClick={() => handleQueryChange(term)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                className={`min-h-[36px] rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   trimmedQuery.toLowerCase() === term.toLowerCase()
                     ? 'border-indigo bg-indigo-soft text-indigo'
                     : 'border-stone/80 bg-parchment text-sepia hover:border-terracotta/40 hover:text-ink'
@@ -324,7 +324,7 @@ export function ExplorePage() {
             <button
               type="button"
               onClick={() => handleCategoryChange('All')}
-              className={`craft-chip min-h-[36px] ${category === 'All' ? 'craft-chip-active' : ''}`}
+              className={`craft-chip min-h-[40px] ${category === 'All' ? 'craft-chip-active' : ''}`}
             >
               All Categories
             </button>
@@ -333,7 +333,7 @@ export function ExplorePage() {
                 key={cat}
                 type="button"
                 onClick={() => handleCategoryChange(cat)}
-                className={`craft-chip min-h-[36px] ${category === cat ? 'craft-chip-active' : ''}`}
+                className={`craft-chip min-h-[40px] ${category === cat ? 'craft-chip-active' : ''}`}
               >
                 {cat}
               </button>
@@ -361,7 +361,7 @@ export function ExplorePage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-terracotta/25 bg-terracotta-soft px-3 py-1 text-xs font-semibold text-terracotta-dark transition-colors hover:bg-clay cursor-pointer"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-terracotta/25 bg-terracotta-soft px-3.5 py-1.5 text-xs font-semibold text-terracotta-dark transition-colors hover:bg-clay cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               Reset all filters
@@ -383,7 +383,7 @@ export function ExplorePage() {
                 type="button"
                 onClick={pill.onRemove}
                 aria-label={`Remove filter ${pill.label}`}
-                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-indigo/25 bg-cream px-3 py-1 text-xs font-medium text-indigo shadow-xs transition-colors hover:border-terracotta/50 hover:text-terracotta-dark cursor-pointer"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-indigo/25 bg-cream px-3.5 py-1.5 text-xs font-medium text-indigo shadow-xs transition-colors hover:border-terracotta/50 hover:text-terracotta-dark cursor-pointer"
               >
                 <span>{pill.label}</span>
                 <X className="h-3 w-3" aria-hidden="true" />
