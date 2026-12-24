@@ -183,15 +183,30 @@ export interface LessonSection {
   keyTakeaway: string;
 }
 
+export type LearningItemKind = 'guide' | 'explainer' | 'activity';
+
 export interface Lesson {
   id: string;
+  kind: LearningItemKind;
   title: string;
+  /** Concise welcoming summary shown on cards and headers */
+  summary: string;
+  /** Subtitle alias for compact views */
   subtitle: string;
+  /** Estimated learning or activity duration (e.g. "6 min read", "15 min activity") */
   duration: string;
+  estimatedTime: string;
   level: DifficultyLevel;
+  /** Craft or technique tags for easy browsing */
+  tags: string[];
+  /** Primary linked craft slug */
   craftSlug: string;
+  /** Additional related craft slugs in the directory */
+  relatedCraftSlugs?: string[];
   sections: LessonSection[];
   checklist: string[];
+  /** Optional simple household supplies for hands-on activity ideas */
+  supplies?: string[];
   quiz: QuizQuestion[];
 }
 
