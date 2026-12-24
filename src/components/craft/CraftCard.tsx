@@ -15,8 +15,9 @@ export function CraftCard({ craft }: CraftCardProps) {
       <div className="relative aspect-[16/10] overflow-hidden border-b border-stone/60 bg-sand">
         <Link to={`/crafts/${craft.slug}`} className="block h-full w-full">
           <CraftArtwork
-            patternKey={craft.patternKey}
-            label={`${craft.name} decorative motif`}
+            patternKey={craft.illustration.patternKey}
+            palette={craft.illustration.palette}
+            label={craft.illustration.alt}
             className="transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </Link>
@@ -36,7 +37,7 @@ export function CraftCard({ craft }: CraftCardProps) {
           {craft.name}
         </h3>
         <p className="craft-body mt-2 line-clamp-2 flex-1">
-          {craft.tagline}
+          {craft.shortDescription}
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-stone/60 pt-3.5 text-xs text-taupe">
@@ -46,7 +47,7 @@ export function CraftCard({ craft }: CraftCardProps) {
           </span>
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3.5 w-3.5 text-taupe/80" aria-hidden="true" />
-            {craft.timeToRead}
+            {craft.estimatedLearningTime}
           </span>
         </div>
       </Link>

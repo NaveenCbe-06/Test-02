@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Compass, RotateCcw } from 'lucide-react';
-import { craftCategories, craftRegions, crafts } from '../data/crafts';
+import { craftCategories, craftRegions, filterCrafts } from '../data/crafts';
 import type { CraftCategory, CraftRegion, DifficultyLevel } from '../types/craft';
 import { CraftCard } from '../components/craft/CraftCard';
 import { Button } from '../components/ui/Button';
@@ -39,22 +39,10 @@ export function ExplorePage() {
     handleCategoryChange('All');
   };
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return crafts.filter((craft) => {
-      if (category !== 'All' && craft.category !== category) return false;
-      if (region !== 'All' && craft.region !== region) return false;
-      if (difficulty !== 'All' && craft.difficulty !== difficulty) return false;
-      if (!q) return true;
-      return (
-        craft.name.toLowerCase().includes(q) ||
-        craft.origin.toLowerCase().includes(q) ||
-        craft.tagline.toLowerCase().includes(q) ||
-        craft.category.toLowerCase().includes(q) ||
-        craft.materials.some((m) => m.toLowerCase().includes(q))
-      );
-    });
-  }, [query, category, region, difficulty]);
+  const filtered = useMemo(
+    () => filterCrafts({ query, category, region, difficulty }),
+    [query, category, region, difficulty]
+  );
 
   const hasActiveFilters =
     query.trim() !== '' || category !== 'All' || region !== 'All' || difficulty !== 'All';

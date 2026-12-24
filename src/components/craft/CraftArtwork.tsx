@@ -14,9 +14,11 @@ const defaultPalettes: Record<ArtworkPatternKey, [string, string, string]> = {
   weaving: ['#B45339', '#2B3E5E', '#F4EBDC'],
   zellige: ['#2F6263', '#FAF2E3', '#B68334'],
   sashiko: ['#253652', '#FAF6EE', '#788AA5'],
-  raku: ['#EDE6DA', '#3A342F', '#9E9284'],
+  batik: ['#3D2B1F', '#D9A75A', '#2B3E5E'],
   woodcut: ['#2B241E', '#F7F0E3', '#6E6356'],
   basketry: ['#C59E56', '#7A5F30', '#F5EAD5'],
+  iznik: ['#25547E', '#FAF6EE', '#C44536'],
+  arpillera: ['#C15435', '#F2E3C9', '#3E6146'],
 };
 
 export function CraftArtwork({
@@ -209,15 +211,63 @@ export function CraftArtwork({
         </>
       )}
 
-      {patternKey === 'raku' && (
+      {patternKey === 'batik' && (
         <>
           <rect width="400" height="260" fill={c1} />
-          <path d="M0 190 Q110 155 210 185 T400 165 L400 260 L0 260 Z" fill={c2} opacity="0.88" />
-          <path d="M90 138 Q115 62 200 62 Q285 62 310 138 Q295 210 200 212 Q105 210 90 138 Z" fill={c1} stroke={c2} strokeWidth="3.5" />
-          <ellipse cx="200" cy="116" rx="92" ry="26" fill={c3} opacity="0.32" />
-          <path d="M132 132 Q168 158 198 148 T268 164" fill="none" stroke={c2} strokeWidth="1.6" opacity="0.7" />
-          <path d="M168 158 Q160 184 176 206 M228 148 Q242 174 232 202" fill="none" stroke={c2} strokeWidth="1.4" opacity="0.6" />
-          <path d="M114 96 Q178 112 246 86 T304 128" fill="none" stroke={c3} strokeWidth="1.5" opacity="0.6" />
+          {[0, 1, 2, 3, 4].map((row) =>
+            [0, 1, 2, 3, 4, 5].map((col) => {
+              const cx = col * 78 + (row % 2 === 1 ? 39 : 0);
+              const cy = row * 60 + 20;
+              return (
+                <g key={`${row}-${col}`} transform={`translate(${cx}, ${cy})`}>
+                  <ellipse rx="28" ry="18" fill="none" stroke={c2} strokeWidth="2.2" transform="rotate(-35)" />
+                  <ellipse rx="14" ry="8" fill={c3} opacity="0.72" transform="rotate(-35)" />
+                  <circle r="3.5" fill={c2} />
+                </g>
+              );
+            })
+          )}
+          <path d="M0 198 Q100 170 200 198 T400 198" fill="none" stroke={c2} strokeWidth="2.5" opacity="0.6" />
+        </>
+      )}
+
+      {patternKey === 'iznik' && (
+        <>
+          <rect width="400" height="260" fill={c2} />
+          <rect x="14" y="14" width="372" height="232" fill="none" stroke={c1} strokeWidth="3" />
+          <rect x="22" y="22" width="356" height="216" fill="none" stroke={c3} strokeWidth="1.2" opacity="0.7" />
+          <g transform="translate(200, 134)">
+            <path d="M0 -72 C32 -52, 46 -12, 0 58 C-46 -12, -32 -52, 0 -72 Z" fill={c3} opacity="0.92" />
+            <path d="M0 -56 C18 -36, 22 -8, 0 42 C-22 -8, -18 -36, 0 -56 Z" fill={c2} opacity="0.9" />
+            <path d="M0 -40 C12 -22, 12 0, 0 28 C-12 0, -12 -22, 0 -40 Z" fill={c1} />
+            <path d="M-12 52 Q-76 34 -96 -28 Q-44 0 -10 42 Z" fill={c1} opacity="0.9" />
+            <path d="M12 52 Q76 34 96 -28 Q44 0 10 42 Z" fill={c1} opacity="0.9" />
+            <circle cx="-118" cy="-36" r="14" fill="none" stroke={c1} strokeWidth="3" />
+            <circle cx="-118" cy="-36" r="6" fill={c3} />
+            <circle cx="118" cy="-36" r="14" fill="none" stroke={c1} strokeWidth="3" />
+            <circle cx="118" cy="-36" r="6" fill={c3} />
+          </g>
+        </>
+      )}
+
+      {patternKey === 'arpillera' && (
+        <>
+          <rect width="400" height="260" fill="#DFECF3" />
+          <circle cx="318" cy="54" r="28" fill="#E6A940" />
+          <path d="M0 156 L84 82 L166 150 L248 68 L342 152 L400 112 L400 260 L0 260 Z" fill={c3} />
+          <path d="M0 176 L112 126 L216 178 L328 118 L400 164 L400 260 L0 260 Z" fill={c1} />
+          <path d="M0 212 Q100 192 200 216 T400 202 L400 260 L0 260 Z" fill={c2} />
+          <g transform="translate(116, 174)">
+            <rect x="0" y="18" width="38" height="28" fill="#FAF5EE" stroke="#211B16" strokeWidth="1.5" />
+            <polygon points="-4,18 19,0 42,18" fill={variant === 2 ? '#2B3E5E' : '#B97E26'} />
+            <rect x="14" y="29" width="10" height="17" fill={c1} />
+          </g>
+          <g transform="translate(262, 168)">
+            <rect x="0" y="22" width="34" height="24" fill="#FAF5EE" stroke="#211B16" strokeWidth="1.5" />
+            <polygon points="-4,22 17,4 38,22" fill={c3} />
+            <rect x="12" y="32" width="9" height="14" fill="#2B3E5E" />
+          </g>
+          <line x1="0" y1="212" x2="400" y2="212" stroke="#FAF5EE" strokeWidth="2" strokeDasharray="6 5" />
         </>
       )}
 

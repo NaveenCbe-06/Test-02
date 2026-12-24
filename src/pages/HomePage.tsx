@@ -133,7 +133,7 @@ export function HomePage() {
               <div>
                 <p className="craft-eyebrow">{featured.category}</p>
                 <h2 className="craft-h3 mt-1">{featured.name}</h2>
-                <p className="craft-body mt-1.5">{featured.tagline}</p>
+                <p className="craft-body mt-1.5">{featured.shortDescription}</p>
               </div>
 
               <div className="flex flex-wrap gap-2">

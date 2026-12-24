@@ -9,8 +9,12 @@ export type CraftCategory =
 export type CraftRegion =
   | 'South Asia'
   | 'East Asia'
-  | 'North America'
+  | 'Southeast Asia'
+  | 'Western Asia'
+  | 'Central America'
+  | 'South America'
   | 'North Africa'
+  | 'Sub-Saharan Africa'
   | 'Europe';
 
 export type DifficultyLevel = 'Beginner' | 'Intermediate';
@@ -21,9 +25,42 @@ export type ArtworkPatternKey =
   | 'weaving'
   | 'zellige'
   | 'sashiko'
-  | 'raku'
+  | 'batik'
   | 'woodcut'
-  | 'basketry';
+  | 'basketry'
+  | 'iznik'
+  | 'arpillera';
+
+export interface CraftIllustration {
+  /** Optional raster photo URL if added later; falls back to curated SVG artwork */
+  imageUrl?: string;
+  /** Built-in SVG motif identifier for offline-safe, crisp illustration rendering */
+  patternKey: ArtworkPatternKey;
+  /** Accessible alternative description */
+  alt: string;
+  /** Three-color heritage study palette */
+  palette: [string, string, string];
+  /** Short editorial caption */
+  caption: string;
+}
+
+export type LearningLinkType =
+  | 'lesson'
+  | 'glossary'
+  | 'guide'
+  | 'article'
+  | 'video';
+
+export interface LearningLink {
+  id: string;
+  title: string;
+  type: LearningLinkType;
+  /** Internal app route (e.g. "/learn?lesson=...") or external HTTPS reference URL */
+  href: string;
+  isInternal: boolean;
+  duration?: string;
+  description: string;
+}
 
 export interface ProcessStep {
   step: number;
@@ -41,27 +78,60 @@ export interface CraftExample {
   variant: 1 | 2 | 3;
 }
 
+/**
+ * Core structured craft model used throughout Craftora.
+ */
 export interface Craft {
   id: string;
   slug: string;
+  /** Display name of the traditional craft */
   name: string;
-  tagline: string;
+  /** Concise welcoming description shown on cards and previews */
+  shortDescription: string;
+  /** Specific place, city, or cultural community of origin */
   origin: string;
+  /** Broad geographic region for discovery and filtering */
   region: CraftRegion;
+  /** Primary craft discipline */
   category: CraftCategory;
   difficulty: DifficultyLevel;
   era: string;
-  patternKey: ArtworkPatternKey;
   accentColor: string;
+  /** Plain-language narrative summary */
   summary: string;
+  /** Cultural meaning, history, and living heritage context */
   culturalContext: string;
+  /** Raw materials commonly used in this craft */
   materials: string[];
+  /** Signature techniques and methods that define this craft */
+  techniques: string[];
+  /** Traditional tools used by practitioners */
   tools: string[];
-  processSteps: ProcessStep[];
-  examples: CraftExample[];
-  glossaryIds: string[];
-  lessonId: string;
+  /** Estimated time for a beginner to complete an introductory study */
+  estimatedLearningTime: string;
+  /** Quick skim reading duration for the overview page */
   timeToRead: string;
+  /** Structured illustration metadata (supports SVG artwork or future photo URL) */
+  illustration: CraftIllustration;
+  /** Pattern key shorthand used by lightweight preview components */
+  patternKey: ArtworkPatternKey;
+  /** Step-by-step overview of how a piece is made */
+  processSteps: ProcessStep[];
+  /** Visual examples showcasing motifs, colorways, and variations */
+  examples: CraftExample[];
+  /** Related glossary entry IDs */
+  glossaryIds: string[];
+  /** Primary Craftora lesson ID */
+  lessonId: string;
+  /** Curated internal and external links to learning material */
+  learningLinks: LearningLink[];
+}
+
+export interface CraftFilterOptions {
+  query?: string;
+  category?: CraftCategory | 'All';
+  region?: CraftRegion | 'All';
+  difficulty?: DifficultyLevel | 'All';
 }
 
 export interface GlossaryEntry {

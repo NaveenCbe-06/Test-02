@@ -5,11 +5,13 @@ import {
   ArrowRight,
   BookOpen,
   Clock,
+  ExternalLink,
   Hammer,
   History,
   Leaf,
   Lightbulb,
   MapPin,
+  Sparkles,
 } from 'lucide-react';
 import { craftsBySlug } from '../data/crafts';
 import { glossaryById } from '../data/glossary';
@@ -60,8 +62,17 @@ export function CraftDetailPage() {
       {/* Hero */}
       <section className="overflow-hidden rounded-3xl border border-stone bg-cream shadow-xs">
         <div className="grid lg:grid-cols-12">
-          <div className="aspect-[16/10] bg-sand lg:col-span-6 lg:aspect-auto">
-            <CraftArtwork patternKey={craft.patternKey} label={`${craft.name} motif artwork`} />
+          <div className="flex flex-col border-b border-stone/60 bg-sand lg:col-span-6 lg:border-b-0 lg:border-r">
+            <div className="aspect-[16/10] flex-1">
+              <CraftArtwork
+                patternKey={craft.illustration.patternKey}
+                palette={craft.illustration.palette}
+                label={craft.illustration.alt}
+              />
+            </div>
+            <p className="border-t border-stone/50 bg-sand/70 px-5 py-2.5 text-xs italic text-sepia">
+              {craft.illustration.caption}
+            </p>
           </div>
           <div className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2">
@@ -69,11 +80,12 @@ export function CraftDetailPage() {
               <Badge tone={craft.difficulty === 'Beginner' ? 'sage' : 'ochre'}>
                 {craft.difficulty}
               </Badge>
+              <Badge tone="indigo">{craft.region}</Badge>
             </div>
             <h1 className="mt-4 font-serif text-3xl font-medium text-ink sm:text-4xl">
               {craft.name}
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-sepia">{craft.tagline}</p>
+            <p className="mt-3 text-base leading-relaxed text-sepia">{craft.shortDescription}</p>
 
             <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-sepia">
               <span className="inline-flex items-center gap-1.5">
@@ -86,7 +98,7 @@ export function CraftDetailPage() {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-terracotta" aria-hidden="true" />
-                {craft.timeToRead}
+                Est. {craft.estimatedLearningTime}
               </span>
             </div>
 
@@ -118,12 +130,12 @@ export function CraftDetailPage() {
         </div>
       </section>
 
-      {/* Materials & Tools */}
-      <section className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-stone bg-cream p-6">
+      {/* Materials, Techniques & Tools */}
+      <section className="grid gap-6 md:grid-cols-3">
+        <div className="craft-card p-6">
           <div className="flex items-center gap-2 text-terracotta-dark">
             <Leaf className="h-4.5 w-4.5" aria-hidden="true" />
-            <h2 className="font-serif text-xl font-medium text-ink">Common Materials</h2>
+            <h2 className="font-serif text-xl font-medium text-ink">Materials</h2>
           </div>
           <ul className="mt-4 space-y-2.5">
             {craft.materials.map((item) => (
@@ -135,7 +147,22 @@ export function CraftDetailPage() {
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-stone bg-cream p-6">
+        <div className="craft-card p-6">
+          <div className="flex items-center gap-2 text-sage">
+            <Sparkles className="h-4.5 w-4.5" aria-hidden="true" />
+            <h2 className="font-serif text-xl font-medium text-ink">Core Techniques</h2>
+          </div>
+          <ul className="mt-4 space-y-2.5">
+            {craft.techniques.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-sm text-sepia">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="craft-card p-6">
           <div className="flex items-center gap-2 text-indigo">
             <Hammer className="h-4.5 w-4.5" aria-hidden="true" />
             <h2 className="font-serif text-xl font-medium text-ink">Traditional Tools</h2>
@@ -222,6 +249,65 @@ export function CraftDetailPage() {
           ))}
         </div>
       </section>
+
+      {/* Links to Learning Material */}
+      {craft.learningLinks.length > 0 && (
+        <section className="space-y-5">
+          <SectionHeader
+            eyebrow="Keep Learning"
+            title="Recommended learning material"
+            description="Curated guides, interactive lessons, and trusted references to deepen your understanding."
+          />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {craft.learningLinks.map((link) => {
+              const cardInner = (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge tone={link.isInternal ? 'indigo' : 'neutral'} className="capitalize">
+                      {link.type}
+                    </Badge>
+                    {link.duration && (
+                      <span className="text-[11px] font-medium text-taupe">{link.duration}</span>
+                    )}
+                  </div>
+                  <h3 className="craft-h3 mt-3 transition-colors group-hover:text-terracotta-dark">
+                    {link.title}
+                  </h3>
+                  <p className="craft-body mt-1.5 flex-1">{link.description}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta-dark">
+                    {link.isInternal ? 'Open in Craftora' : 'External reference'}
+                    {link.isInternal ? (
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                </>
+              );
+
+              return link.isInternal ? (
+                <Link
+                  key={link.id}
+                  to={link.href}
+                  className="craft-card-interactive group flex flex-col p-5"
+                >
+                  {cardInner}
+                </Link>
+              ) : (
+                <a
+                  key={link.id}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="craft-card-interactive group flex flex-col p-5"
+                >
+                  {cardInner}
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Glossary Terms */}
       {relatedGlossary.length > 0 && (
