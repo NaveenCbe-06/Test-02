@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { CraftExample } from '../types/craft';
 import { craftsBySlug, getRelatedCrafts } from '../data/crafts';
+import { EDITORIAL_NOTICES } from '../data/contentMeta';
 import { glossaryById } from '../data/glossary';
 import { lessonsById } from '../data/lessons';
 import { useCollection } from '../context/CollectionContext';
@@ -189,17 +190,22 @@ export function CraftDetailPage() {
       </section>
 
       {/* Story & Cultural Context */}
-      <section id="story" className="grid scroll-mt-24 gap-6 md:grid-cols-2">
-        <div className="craft-card p-6 sm:p-7">
-          <p className="craft-eyebrow">Overview</p>
-          <h2 className="craft-h2 mt-1.5">The Story</h2>
-          <p className="craft-body mt-3 text-[15px]">{craft.summary}</p>
+      <section id="story" className="scroll-mt-24 space-y-4">
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="craft-card p-6 sm:p-7">
+            <p className="craft-eyebrow">Overview</p>
+            <h2 className="craft-h2 mt-1.5">The Story</h2>
+            <p className="craft-body mt-3 text-[15px]">{craft.summary}</p>
+          </div>
+          <div className="craft-card p-6 sm:p-7">
+            <p className="craft-eyebrow">Heritage</p>
+            <h2 className="craft-h2 mt-1.5">Cultural Context</h2>
+            <p className="craft-body mt-3 text-[15px]">{craft.culturalContext}</p>
+          </div>
         </div>
-        <div className="craft-card p-6 sm:p-7">
-          <p className="craft-eyebrow">Heritage</p>
-          <h2 className="craft-h2 mt-1.5">Cultural Context</h2>
-          <p className="craft-body mt-3 text-[15px]">{craft.culturalContext}</p>
-        </div>
+        <p className="rounded-2xl border border-stone/70 bg-parchment/80 px-4 py-2.5 text-xs leading-relaxed text-taupe">
+          {EDITORIAL_NOTICES.sampleCraftSummary}
+        </p>
       </section>
 
       {/* Materials, Core Techniques & Tools */}
@@ -280,10 +286,7 @@ export function CraftDetailPage() {
 
         <p className="inline-flex items-start gap-2 rounded-2xl border border-stone/75 bg-sand/65 px-4 py-2.5 text-xs leading-relaxed text-sepia">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
-          <span>
-            These visuals are conceptual illustrations and palette studies created for learning —
-            they are not photographs of genuine historical artifacts.
-          </span>
+          <span>{EDITORIAL_NOTICES.illustrationDisclaimer}</span>
         </p>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

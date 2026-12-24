@@ -33,7 +33,7 @@ export const crafts: Craft[] = [
     summary:
       'Block printing transforms plain cotton into patterned cloth by pressing hand-carved wooden stamps dipped in natural dyes. Each subtle shift in pressure leaves a warm human fingerprint you never see in machine-printed fabric.',
     culturalContext:
-      'In the towns surrounding Jaipur, family workshops pass carved teak blocks across generations. Traditional motifs celebrate local gardens—lotus buds, cypress leaves, mango paisleys, and geometric vines—colored with indigo, madder root, turmeric, and iron-rich clay.',
+      'In the towns surrounding Jaipur, such as Sanganer and Bagru, family workshops have passed carved teak blocks across generations. Traditional motifs often reflect local gardens—lotus buds, cypress leaves, mango paisleys, and geometric vines—colored with indigo, madder root, turmeric, and iron-rich clay.',
     materials: [
       'Pre-washed cotton or linen cloth',
       'Natural pigments (indigo, madder, turmeric)',
@@ -558,7 +558,7 @@ export const crafts: Craft[] = [
         step: 1,
         title: 'Sketch Motifs onto Mori Cloth',
         description:
-          'Light pencil guides map diagonal stripes, blossoms, or mythical birds across softened white cotton.',
+          'Light pencil guides map diagonal stripes, blossoms, or symbolic court motifs across softened white cotton.',
         tip: 'Keep pencil lines gentle so they vanish beneath the first dye bath.',
       },
       {
@@ -573,7 +573,7 @@ export const crafts: Craft[] = [
         title: 'Dip in Cool Dye Baths',
         description:
           'Fabric is submerged in indigo or bark dyes, dried, and re-waxed between shades to build deep layers.',
-        tip: 'Always dye from lightest colors to darkest colors.',
+        tip: 'Dyers typically move from lightest colors to darkest colors so deeper baths do not mask pale shapes.',
       },
       {
         step: 4,
@@ -619,7 +619,7 @@ export const crafts: Craft[] = [
         href: '/learn?lesson=lesson-block-printing',
         isInternal: true,
         duration: '6 min',
-        description: 'See how wax-resist dyeing contrasts with relief block stamping.',
+        description: 'See how wax-resist dyeing in Java differs from relief block stamping in Jaipur—two distinct traditions compared for method.',
       },
       {
         id: 'll-bt-ref',
@@ -742,7 +742,7 @@ export const crafts: Craft[] = [
         href: '/learn?lesson=lesson-kintsugi',
         isInternal: true,
         duration: '5 min',
-        description: 'Connect Sashiko visible mending with Japan’s Kintsugi repair ethos.',
+        description: 'Explore Sashiko needlework alongside Kintsugi lacquerware—two distinct Japanese traditions that each value careful repair.',
       },
       {
         id: 'll-sk-glossary',
@@ -865,7 +865,7 @@ export const crafts: Craft[] = [
         href: '/learn?lesson=lesson-block-printing',
         isInternal: true,
         duration: '6 min',
-        description: 'Apply the same relief principles used in Jaipur stamps to carved planks.',
+        description: 'Notice how European plank woodcut uses the broad relief-printing principle, while having its own distinct materials and history from Jaipur block printing.',
       },
       {
         id: 'll-wc-ref',
@@ -904,7 +904,7 @@ export const crafts: Craft[] = [
     summary:
       'Coil basketry winds bundles of flexible grasses, sisal, or sweetgrass into a tight spiral, binding each new ring to the one below with rhythmic stitching. Simple materials turn into sturdy bowls, trays, and heirloom vessels.',
     culturalContext:
-      'Celebrated across East Africa—and carried forward in diasporic traditions worldwide such as Gullah sweetgrass baskets—coiled weaving connects craft directly to local seasons, harvests, and community gatherings.',
+      'East African coiled basketry traditions—such as banana-fiber and sisal weaving in Uganda, Kenya, and Rwanda—each carry distinct local patterns, materials, and social meanings. While structurally similar coiling methods also appear in unrelated traditions (like Gullah Geechee sweetgrass basketry in the U.S. Lowcountry), each community’s craft has its own history and living heritage.',
     materials: [
       'Dried sweetgrass, banana fiber, or raffia',
       'Flexible sisal wrapping strands',
@@ -913,7 +913,7 @@ export const crafts: Craft[] = [
     techniques: [
       'Damp fiber conditioning',
       'Center-knot spiral starting',
-      'Lazy-squaw / figure-eight coiling stitch',
+      'Figure-eight / wrapped coiling stitch',
       'Gradual rim tapering',
     ],
     tools: [
@@ -1111,7 +1111,7 @@ export const crafts: Craft[] = [
         href: '/learn?lesson=lesson-zellige',
         isInternal: true,
         duration: '6 min',
-        description: 'Compare Iznik painted glazes with Moroccan cut-tile Zellige mosaics.',
+        description: 'Compare Iznik painted quartz fritware from Ottoman Turkey with Moroccan cut-tile Zellige—two distinct ceramic traditions using different clays and methods.',
       },
       {
         id: 'll-iz-ref',
@@ -1129,7 +1129,7 @@ export const crafts: Craft[] = [
     name: 'Arpillera Appliqué',
     shortDescription:
       'Layered fabric scraps hand-stitched onto burlap to tell colorful community stories.',
-    origin: 'Lima & Santiago, Andes',
+    origin: 'Santiago, Chile & Lima, Peru',
     region: 'South America',
     category: 'Needlework',
     difficulty: 'Beginner',
@@ -1148,9 +1148,9 @@ export const crafts: Craft[] = [
       caption: 'Hand-stitched landscape appliqué capturing Andean peaks, homes, and everyday life.',
     },
     summary:
-      'Arpilleras are vivid three-dimensional textile pictures sewn from recycled cotton scraps onto woven burlap backing. Using simple blanket stitches and playful layering, makers depict markets, mountains, and daily celebrations.',
+      'Arpilleras are vivid textile pictures sewn from recycled cotton scraps onto woven burlap backing. Using simple blanket stitches and playful layering, makers depict neighborhoods, markets, landscapes, and daily life.',
     culturalContext:
-      'Emerging across communities in Peru and Chile, arpillera workshops became empowering spaces for women to share local heritage, memory, and hope through accessible everyday fabric scraps.',
+      'Arpillera traditions have distinct national histories: in Santiago, Chile, women’s workshops created them in the 1970s to document daily realities and community solidarity, while in Lima, Peru, migrant artisans adapted layered appliqué to share highland memories and urban life.',
     materials: [
       'Woven burlap or heavy linen backing',
       'Colorful recycled cotton fabric scraps',

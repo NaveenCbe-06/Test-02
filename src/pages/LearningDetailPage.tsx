@@ -13,6 +13,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { lessons, lessonsById } from '../data/lessons';
+import { EDITORIAL_NOTICES } from '../data/contentMeta';
 import { craftsBySlug } from '../data/crafts';
 import type { LearningItemKind } from '../types/craft';
 import { useCollection } from '../context/CollectionContext';
@@ -298,6 +299,11 @@ export function LearningDetailPage() {
                   voices from practicing artisans whenever possible.
                 </>
               )}
+            </p>
+            <p className="mt-3 border-t border-ochre/20 pt-2.5 text-[11px] leading-relaxed text-taupe">
+              {item.kind === 'activity'
+                ? EDITORIAL_NOTICES.activityDisclaimer
+                : EDITORIAL_NOTICES.distinctTraditionsNote}
             </p>
           </div>
 
