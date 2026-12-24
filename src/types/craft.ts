@@ -74,6 +74,12 @@ export interface CraftExample {
   title: string;
   motif: string;
   caption: string;
+  /** Accessible alternative text describing the visual composition */
+  alt?: string;
+  /** Optional photo URL; falls back cleanly to a Craftora illustration or placeholder if unavailable */
+  imageUrl?: string;
+  /** Force a polished placeholder when no image or illustration asset is ready yet */
+  imageUnavailable?: boolean;
   palette: [string, string, string];
   variant: 1 | 2 | 3;
 }

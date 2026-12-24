@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,17 +9,22 @@ import {
   Globe2,
   Hammer,
   History,
+  ImageOff,
+  Info,
   Leaf,
   Lightbulb,
   MapPin,
   Sparkles,
+  X,
 } from 'lucide-react';
+import type { CraftExample } from '../types/craft';
 import { craftsBySlug, getRelatedCrafts } from '../data/crafts';
 import { glossaryById } from '../data/glossary';
 import { lessonsById } from '../data/lessons';
 import { useCollection } from '../context/CollectionContext';
 import { CraftArtwork } from '../components/craft/CraftArtwork';
 import { CraftCard } from '../components/craft/CraftCard';
+import { IllustrativeExampleCard } from '../components/craft/IllustrativeExampleCard';
 import { SaveButton } from '../components/craft/SaveButton';
 import { Badge } from '../components/ui/Badge';
 import { GlossaryTerm } from '../components/ui/GlossaryTerm';
@@ -41,11 +46,25 @@ export function CraftDetailPage() {
   const { markCraftExplored, notes, setCraftNote, shelves, toggleCraftInShelf, isSaved } =
     useCollection();
 
+  const [inspectedExample, setInspectedExample] = useState<{
+    example: CraftExample;
+    usingPlaceholder: boolean;
+  } | null>(null);
+
   useEffect(() => {
     if (craft) {
       markCraftExplored(craft.id);
     }
   }, [craft, markCraftExplored]);
+
+  useEffect(() => {
+    if (!inspectedExample) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setInspectedExample(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inspectedExample]);
 
   const relatedCrafts = useMemo(
     () => (craft ? getRelatedCrafts(craft, 3) : []),
@@ -246,43 +265,32 @@ export function CraftDetailPage() {
       </section>
 
       {/* Illustrative Examples */}
-      <section id="examples" className="scroll-mt-24 space-y-6">
+      <section id="examples" className="scroll-mt-24 space-y-5">
         <SectionHeader
           eyebrow="Visual Study"
           title="Illustrative examples"
-          description={`Three study variations highlighting signature motifs and palettes found in ${craft.name}.`}
+          description={`Three motif studies exploring patterns, visual rhythm, and colorways inspired by ${craft.name}.`}
         />
+
+        <p className="inline-flex items-start gap-2 rounded-2xl border border-stone/75 bg-sand/65 px-4 py-2.5 text-xs leading-relaxed text-sepia">
+          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-terracotta" aria-hidden="true" />
+          <span>
+            These visuals are conceptual illustrations and palette studies created for learning —
+            they are not photographs of genuine historical artifacts.
+          </span>
+        </p>
+
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {craft.examples.map((ex) => (
-            <figure
+            <IllustrativeExampleCard
               key={ex.id}
-              className="craft-card overflow-hidden"
-            >
-              <div className="aspect-[16/10] border-b border-stone/60 bg-sand">
-                <CraftArtwork
-                  patternKey={craft.illustration.patternKey}
-                  palette={ex.palette}
-                  variant={ex.variant}
-                  label={`${ex.title} motif example`}
-                />
-              </div>
-              <figcaption className="p-5">
-                <p className="craft-eyebrow">{ex.motif}</p>
-                <h3 className="craft-h3 mt-1">{ex.title}</h3>
-                <p className="craft-body mt-1.5 text-xs">{ex.caption}</p>
-                <div className="mt-3.5 flex items-center gap-2">
-                  {ex.palette.map((color) => (
-                    <span
-                      key={color}
-                      title={color}
-                      style={{ backgroundColor: color }}
-                      className="h-4 w-4 rounded-full border border-ink/15"
-                    />
-                  ))}
-                  <span className="text-[11px] text-taupe">Study palette</span>
-                </div>
-              </figcaption>
-            </figure>
+              craftName={craft.name}
+              patternKey={craft.illustration.patternKey}
+              example={ex}
+              onInspect={(example, usingPlaceholder) =>
+                setInspectedExample({ example, usingPlaceholder })
+              }
+            />
           ))}
         </div>
       </section>
@@ -464,6 +472,97 @@ export function CraftDetailPage() {
             ))}
           </div>
         </section>
+      )}
+
+      {/* Accessible Example Study Modal */}
+      {inspectedExample && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="example-modal-title"
+        >
+          <div
+            className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
+            onClick={() => setInspectedExample(null)}
+          />
+          <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl border border-stone bg-cream shadow-2xl">
+            <div className="relative aspect-[16/10] bg-sand">
+              {inspectedExample.usingPlaceholder ? (
+                <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-sand via-parchment to-clay/60 px-6 text-center">
+                  <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-stone-strong/70 bg-cream text-taupe">
+                    <ImageOff className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <p className="font-serif text-base font-medium text-ink">Image preview unavailable</p>
+                  <p className="mt-1 max-w-sm text-xs text-taupe">
+                    This Craftora placeholder illustrates layout only and is not a genuine historical artifact.
+                  </p>
+                </div>
+              ) : inspectedExample.example.imageUrl ? (
+                <img
+                  src={inspectedExample.example.imageUrl}
+                  alt={
+                    inspectedExample.example.alt ??
+                    `Visual study of ${inspectedExample.example.title} (${craft.name})`
+                  }
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <CraftArtwork
+                  patternKey={craft.illustration.patternKey}
+                  palette={inspectedExample.example.palette}
+                  variant={inspectedExample.example.variant}
+                  label={
+                    inspectedExample.example.alt ??
+                    `Conceptual illustration of ${inspectedExample.example.title} inspired by ${craft.name}`
+                  }
+                />
+              )}
+
+              <button
+                type="button"
+                onClick={() => setInspectedExample(null)}
+                aria-label="Close example view"
+                className="absolute right-3.5 top-3.5 inline-flex h-10 w-10 items-center justify-center rounded-full border border-stone bg-cream/95 text-ink shadow-sm hover:bg-sand cursor-pointer"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="space-y-4 p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="terracotta">{inspectedExample.example.motif}</Badge>
+                <Badge tone={inspectedExample.usingPlaceholder ? 'neutral' : 'ochre'}>
+                  {inspectedExample.usingPlaceholder
+                    ? 'Placeholder — not an artifact'
+                    : inspectedExample.example.imageUrl
+                    ? 'Reference photo'
+                    : 'Conceptual illustration — not a historical artifact'}
+                </Badge>
+              </div>
+              <div>
+                <h3 id="example-modal-title" className="craft-h2">
+                  {inspectedExample.example.title}
+                </h3>
+                <p className="craft-body mt-2">{inspectedExample.example.caption}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 border-t border-stone/60 pt-4">
+                {inspectedExample.example.palette.map((color) => (
+                  <span
+                    key={color}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-stone bg-parchment px-2.5 py-1 text-[11px] font-mono text-sepia"
+                  >
+                    <span
+                      style={{ backgroundColor: color }}
+                      className="h-3.5 w-3.5 rounded-full border border-ink/15"
+                    />
+                    {color}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
